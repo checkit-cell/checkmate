@@ -1078,7 +1078,7 @@
     if (goWin || !S.over) return;
     const title = st.aborted ? 'GAME CANCELLED' : st.winner === -1 ? 'DRAW' : st.winner === S.player ? 'YOU WON' : 'YOU LOST';
     goWin = VGUI.frame({
-      title: 'Game over', width: 'min(380px, 94vw)',
+      title: 'Game over', width: 'min(440px, 94vw)', cls: 'go-win',
       render: body => {
         body.append(h('div', { class: 'go-result' }, title), h('div', { class: 'go-reason' }, st.aborted ? 'Not enough moves were played, so it doesn\'t count.' : 'by ' + st.reason));
         if (S.lastDelta != null) body.append(h('div', { class: 'go-rating', html: `Your rating: <b>${profile.rating}</b> (${S.lastDelta >= 0 ? '+' : ''}${S.lastDelta})` }));
@@ -1090,6 +1090,7 @@
         { label: 'Game Review', primary: true, onclick: w => { w.close(); enterReview(); } },
         { label: 'Rematch', onclick: w => { w.close(); rematch(); } },
         { label: S.online ? 'New online game' : 'New game', onclick: w => { w.close(); if (S.online) openOnline(); else openNewGame(); } },
+        { label: 'Home', onclick: w => { w.close(); showHome(); } },
       ],
       onclose: () => { goWin = null; },
     });
@@ -2256,6 +2257,7 @@
     toast, openOnline,
     playBlindfold() { showHome(); openNewGame(null, { blindfold: true }); },
     playGuard() { showHome(); openNewGame(null, { guard: true }); },
+    newGame() { showHome(); openNewGame(); },
     showScreen, setNav, youAvatar,
     openPuzzle(p) { showPuzzles(); window.PuzzlesPage.openPuzzle(p); },
     playLine(line, side) {
@@ -2304,6 +2306,7 @@
   // ---------- boot ----------
   Settings.applyTheme();
   $('logoMark').innerHTML = `<img src="${Pieces.pieceURI('steel', 'w', 'N')}" alt="">`;
+  if ($('brandMark')) $('brandMark').innerHTML = `<img src="${Pieces.pieceURI('steel', 'w', 'N')}" alt="">`;
   updateSoundBtn();
   showHome();
   if (!profile.levelChosen && profile.games < 5) setTimeout(() => openSkillPicker(true), 300);

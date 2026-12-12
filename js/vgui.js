@@ -25,7 +25,7 @@
   // opts: { title, width, tabs:[{id,label,render(body)}], buttons:[{label, primary, onclick}], onclose, modal }
   function frame(opts) {
     const layer = h('div', { class: 'v-layer' + (opts.modal === false ? ' passive' : '') });
-    const win = h('div', { class: 'v-frame', style: { width: opts.width || '560px' } });
+    const win = h('div', { class: 'v-frame' + (opts.cls ? ' ' + opts.cls : ''), style: { width: opts.width || '560px' } });
     const close = h('button', { class: 'v-x', title: 'Close', html: '<svg viewBox="0 0 10 10" width="9" height="9"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.6"/></svg>', onclick: () => api.close() });
     const titleBar = h('div', { class: 'v-title' }, h('span', {}, opts.title), close);
     win.append(titleBar);

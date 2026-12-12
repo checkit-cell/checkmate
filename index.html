@@ -44,9 +44,7 @@
   <!-- ================= HOME ================= -->
   <main id="homeScreen" class="home">
     <section class="hero">
-      <div class="hero-kicker">PLAY · LEARN · IMPROVE</div>
-      <h1>Play chess your way.</h1>
-      <p class="hero-text">Real opponents online, bots that play like people, and a full review after every game.</p>
+      <div class="brand"><span class="brand-mark" id="brandMark"></span><h1>Checkmate</h1></div>
       <button class="continue-bar hidden" id="continueBtn"></button>
 
       <div class="modes">
@@ -57,10 +55,9 @@
           </div>
           <div class="mode-label">Time control</div>
           <div class="mode-tc" id="homeTc"></div>
-          <p class="mode-hint">Quick match pairs you with the next player who picks the same time. To play someone you know, share a game code.</p>
           <div class="mode-actions">
-            <button class="v-btn big primary" id="playOnlineBtn">Quick match</button>
-            <button class="v-btn big" id="playFriendBtn">Play a friend</button>
+            <button class="v-btn big primary" id="playOnlineBtn" title="Pairs you with the next player who picks the same time">Quick match</button>
+            <button class="v-btn big" id="playFriendBtn" title="Create a game code to share, or join one">Play a friend</button>
           </div>
         </div>
 
@@ -77,11 +74,6 @@
         </div>
       </div>
 
-      <div class="more-row">
-        <button class="more-tile" data-go="puzzles"><b>Puzzles</b><span>Train your tactics</span></button>
-        <button class="more-tile" data-go="learn"><b>Learn</b><span>Lessons, board vision, openings</span></button>
-        <button class="more-tile" data-go="variants"><b>Variants</b><span>31 ways to play</span></button>
-      </div>
     </section>
 
     <aside class="home-side">
@@ -254,6 +246,7 @@
   <script src="js/learn.js"></script>
   <script src="js/vision.js"></script>
   <script src="js/thinking.js"></script>
+  <script src="js/masters.js"></script>
   <script src="js/variants/vcore.js"></script>
   <script src="js/variants/vinfo.js"></script>
   <script src="js/variants/vpieces.js"></script>

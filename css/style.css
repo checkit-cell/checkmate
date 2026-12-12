@@ -270,6 +270,13 @@ body.solid .topbar { background: #262626; }
   max-width: 1400px; margin: 0 auto;
 }
 .hero { padding-top: clamp(0px, 4vh, 40px); min-width: 0; }
+.brand { display: flex; align-items: center; gap: 18px; margin: 0 0 26px; }
+.brand-mark { width: 72px; height: 72px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent) 30%, transparent), rgba(0, 0, 0, .35) 70%);
+  border: 2px solid var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent), 0 6px 26px rgba(0, 0, 0, .55); }
+.brand-mark img { width: 78%; height: 78%; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); }
+.brand h1 { font: 300 clamp(30px, 4.2vw, 50px)/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--bright); margin: 0; text-shadow: 0 2px 18px rgba(0, 0, 0, .7); }
+body[data-theme="light"] .brand h1 { text-shadow: none; }
 .hero-kicker { color: var(--accent); font-weight: bold; letter-spacing: .3em; font-size: 11px; margin-bottom: 12px; }
 .hero h1 { font: 300 clamp(28px, 4.4vw, 52px)/1.12 var(--display); color: var(--bright); margin: 0 0 14px; text-shadow: 0 2px 18px rgba(0, 0, 0, .8); }
 .hero-text { font-size: 14px; max-width: 560px; color: var(--text); margin: 0 0 22px; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
@@ -304,12 +311,6 @@ body.solid .topbar { background: #262626; }
 .mode-actions { display: flex; gap: 8px; margin-top: auto; }
 .mode-actions .v-btn { flex: 1; }
 
-/* other pages */
-.more-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 760px; margin-top: 14px; }
-.more-tile { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; padding: 10px 12px; background: var(--tile); border: 1px solid var(--line); color: var(--text); cursor: pointer; font: inherit; text-align: left; }
-.more-tile b { color: var(--bright); }
-.more-tile span { color: var(--dim); font-size: 12px; }
-.more-tile:hover { border-color: var(--line-bright); }
 
 /* the side column fills exactly the space left under the top bar (minus the page's own top and bottom
    padding), so the recent-games list scrolls inside itself and the page never needs a scroll bar */
@@ -1199,3 +1200,58 @@ body[data-theme="light"] * { text-shadow: none !important; }
 .tk-safe { background: #2f6a33 !important; color: #fff !important; border-color: #5fae55 !important; }
 .tk-blunder { background: #7a2a22 !important; color: #fff !important; border-color: #d0574a !important; }
 .ln-text h3 { margin: 0 0 6px; color: var(--bright); font-size: 15px; }
+
+/* ---------- Learn: sub-tabs (Openings: courses / library / quiz) ---------- */
+.sub-tabs { display: flex; gap: 6px; margin: 0 0 12px; flex-wrap: wrap; }
+.sub-tab { background: none; border: 1px solid var(--line); color: var(--dim); padding: 5px 14px; font: inherit; font-size: 12px; cursor: pointer; border-radius: 999px; }
+.sub-tab:hover { color: var(--text); border-color: var(--line-bright); }
+.sub-tab.on { color: var(--bright); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+/* ---------- Learn: play like the greats ---------- */
+.gm-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
+.gm-head .vz-lead { margin: 0; flex: 1 1 360px; }
+.gm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.gm-chip { background: none; border: 1px solid var(--line); color: var(--dim); padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; border-radius: 999px; }
+.gm-chip:hover { color: var(--text); }
+.gm-chip.on { color: var(--bright); border-color: var(--accent); }
+.gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.gm-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; overflow: visible; }
+.gm-card.sug { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.gm-top { display: flex; gap: 10px; align-items: center; }
+.gm-badge { --h: 30; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 600 15px var(--display); letter-spacing: .04em; color: #fff;
+  background: radial-gradient(circle at 35% 30%, hsl(var(--h) 55% 52%), hsl(var(--h) 50% 26%)); box-shadow: 0 0 0 2px hsl(var(--h) 45% 40% / .5), 0 2px 8px rgba(0, 0, 0, .4); }
+.gm-badge.sm { width: 34px; height: 34px; font-size: 12px; }
+.gm-name { color: var(--bright); font-weight: bold; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.gm-title { color: var(--dim); font-size: 12px; }
+.gm-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.gm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.gm-ptop { display: flex; gap: 10px; align-items: center; }
+.gm-dots i.cur { background: var(--accent); border-color: var(--accent); }
+.gm-q { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.gm-opts { display: flex; flex-direction: column; gap: 4px; }
+.gm-opts .v-btn { text-align: left; white-space: normal; height: auto; padding: 7px 10px; }
+.gm-opts .v-btn.on { border-color: var(--accent); color: var(--bright); }
+
+/* phones: the top bar already shows the name, so the big brand row is hidden */
+@media (max-width: 700px) and (orientation: portrait), (max-width: 480px) {
+  .brand { display: none; }
+}
+
+/* game over: four buttons in a 2x2 grid on narrow screens */
+.go-win .v-buttons { flex-wrap: wrap; }
+.go-win .v-buttons .v-btn { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+@media (max-width: 480px) { .go-win .v-buttons .v-btn { flex: 1 1 calc(50% - 6px); } }
+
+/* Learn on phones: compact header, tabs scroll sideways instead of being cut off */
+@media (max-width: 700px) and (orientation: portrait), (max-width: 480px) {
+  .learn-head { flex-wrap: nowrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .learn-head h1 { margin: 0; font-size: 26px; }
+  .learn-progress-row { flex-direction: row; gap: 6px; flex: 1 1 auto; justify-content: flex-end; }
+  .learn-progress { min-width: 0; width: auto; padding: 6px 8px; flex: 0 1 auto; }
+  .learn-progress b { font-size: 16px; margin-right: 4px; }
+  .learn-progress span { font-size: 10px; }
+  .learn-progress .bar { display: none; }
+  .hub-tabs { overflow-x: auto; scrollbar-width: none; padding: 0 6px; }
+  .hub-tabs::-webkit-scrollbar { display: none; }
+  .hub-tabs .v-tab { flex: none; white-space: nowrap; padding: 4px 10px 5px; }
+}

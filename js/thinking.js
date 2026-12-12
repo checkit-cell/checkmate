@@ -505,7 +505,7 @@
 
   function onMove(m) { if (V && V.onMove && !V.locked) V.onMove(m); }
 
-  window.ThinkCourse = { LEVELS, renderHub, start: (id, c) => start(id, c), stop, onMove, active: () => !!V,
+  window.ThinkCourse = { LEVELS, renderHub, helpers: { puzzlePositions, passMove, evalFor, moveLoss }, start: (id, c) => start(id, c), stop, onMove, active: () => !!V,
     debug: () => (V ? { kind: V.lv.kind, i: V.i, ok: V.ok, results: V.results.length, tap: !!V.onTap, move: !!V.onMove, locked: V.locked,
       fen: ctx.bv.pos && ctx.bv.pos.fen ? ctx.bv.pos.fen() : null, flipped: ctx.bv.flipped } : null) };
 })();

@@ -44,9 +44,25 @@
     ThinkCourse.start(id, { bv, panel: $('lnPanel'), boardEl: $('lnBoard'), store: vStore, back: () => { hubTab = 'think'; showHub(); } });
   }
 
+  function startGreats(id) {
+    mode = 'greats';
+    showView();
+    Masters.start(id, { bv, panel: $('lnPanel'), boardEl: $('lnBoard'), store: vStore, back: () => { hubTab = 'greats'; showHub(); }, go: goTarget });
+  }
+  // where the "practice" buttons at the end of a Play-like-the-greats course lead
+  function goTarget(t) {
+    const nav = go => { const b = document.querySelector(`.tb-link[data-go="${go}"]`); if (b) b.click(); };
+    if (t === 'bot') { if (window.App && App.newGame) App.newGame(); return; }
+    if (t === 'puzzles') return nav('puzzles');
+    if (t.startsWith('think:')) { mode = null; startThink(t.slice(6)); return; }
+    hubTab = { vision: 'vision', courses: 'courses', quiz: 'quiz', lessons: 'lessons' }[t] || 'greats';
+    showHub();
+  }
+
   function showHub() {
     if (mode === 'vision' && window.BoardVision) BoardVision.stop();
     if (mode === 'think' && window.ThinkCourse) ThinkCourse.stop();
+    if (mode === 'greats' && window.Masters) Masters.stop();
     mode = null;
     $('learnHub').classList.remove('hidden');
     $('lessonView').classList.add('hidden');
@@ -55,22 +71,29 @@
     const total = LESSONS.reduce((n, ch) => n + ch.lessons.length, 0);
     const finished = LESSONS.reduce((n, ch) => n + ch.lessons.filter(l => done[l.id]).length, 0);
     hub.append(h('div', { class: 'learn-head' },
-      h('div', {}, h('div', { class: 'hero-kicker' }, 'LEARN'), h('h1', {}, 'Learn to play chess'),
-        h('p', { class: 'hero-text' }, 'Start with how the pieces move, then learn tactics, checkmates and endgames. Opening courses teach real openings and gambits one move at a time, with the reason behind every move.')),
+      h('div', {}, h('h1', {}, 'Learn')),
       h('div', { class: 'learn-progress-row' },
         h('div', { class: 'learn-progress v-panel' }, h('b', {}, `${finished} / ${total}`), h('span', {}, 'lessons completed'),
           h('div', { class: 'bar' }, h('i', { style: { width: (finished / total * 100) + '%' } }))),
         (() => { const cs = courseList(), n = cs.filter(c => done['course:' + c.id]).length;
           return h('div', { class: 'learn-progress v-panel' }, h('b', {}, `${n} / ${cs.length}`), h('span', {}, 'opening courses learned'),
             h('div', { class: 'bar' }, h('i', { style: { width: (cs.length ? n / cs.length * 100 : 0) + '%' } }))); })())));
+    const OPEN = ['courses', 'openings', 'quiz'];
     const tabs = h('div', { class: 'v-tabs hub-tabs' },
-      ...[['lessons', 'Lessons'], ['think', 'Stop blundering'], ['vision', 'Board vision'], ['courses', 'Opening courses'], ['openings', 'Opening library'], ['quiz', 'Opening quiz']].map(([id, label]) => {
-        const b = h('button', { class: 'v-tab' + (hubTab === id ? ' on' : ''), onclick: () => { VGUI.UI.click(); hubTab = id; showHub(); } }, label);
+      ...[['lessons', 'Lessons'], ['think', 'Stop blundering'], ['vision', 'Board vision'], ['greats', 'Play like the greats'], ['courses', 'Openings']].map(([id, label]) => {
+        const on = id === 'courses' ? OPEN.includes(hubTab) : hubTab === id;
+        const b = h('button', { class: 'v-tab' + (on ? ' on' : ''), onclick: () => { VGUI.UI.click(); hubTab = id; showHub(); } }, label);
         return b;
       }));
     hub.append(tabs);
+    // keep the active tab visible when the tab row scrolls sideways (phones), without scrolling the page
+    requestAnimationFrame(() => { const on = tabs.querySelector('.v-tab.on'); if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = on.offsetLeft - 16; });
     const page = h('div', { class: 'v-panel hub-page' });
     hub.append(page);
+    if (OPEN.includes(hubTab)) {
+      page.append(h('div', { class: 'sub-tabs' }, ...[['courses', 'Courses'], ['openings', 'Library'], ['quiz', 'Quiz']].map(([id, label]) =>
+        h('button', { class: 'sub-tab' + (hubTab === id ? ' on' : ''), onclick: () => { VGUI.UI.click(); hubTab = id; showHub(); } }, label))));
+    }
     if (hubTab === 'lessons') {
       const grid = h('div', { class: 'chapters' });
       LESSONS.forEach((ch, ci) => {
@@ -84,6 +107,8 @@
         grid.append(card);
       });
       page.append(grid);
+    } else if (hubTab === 'greats') {
+      if (window.Masters) Masters.renderHub(page, { store: vStore, start: id => { VGUI.UI.click(); mount(); startGreats(id); } });
     } else if (hubTab === 'think') {
       if (window.ThinkCourse) ThinkCourse.renderHub(page, { store: vStore, start: id => { VGUI.UI.click(); mount(); startThink(id); } });
     } else if (hubTab === 'vision') {
@@ -694,6 +719,7 @@
     else if (mode === 'course') courseMove(m, animate);
     else if (mode === 'vision') BoardVision.onMove(m);
     else if (mode === 'think') ThinkCourse.onMove(m);
+    else if (mode === 'greats') Masters.onMove(m);
   }
 
   window.LearnPage = {
@@ -703,7 +729,7 @@
     },
     show() { mount(); if (!mode) showHub(); else bv.render(); },
     // leaving the Learn page: a Board Vision drill stops (no voice from another page)
-    leave() { if (mode === 'vision') { BoardVision.stop(); mode = null; } if (mode === 'think') { ThinkCourse.stop(); mode = null; } },
+    leave() { if (mode === 'vision') { BoardVision.stop(); mode = null; } if (mode === 'think') { ThinkCourse.stop(); mode = null; } if (mode === 'greats') { Masters.stop(); mode = null; } },
     openVision() { mount(); hubTab = 'vision'; showHub(); },
     hub: showHub,
     openCourse(id) { const c = courseList().find(x => x.id === id); if (c) { mount(); openCourse(c); } },

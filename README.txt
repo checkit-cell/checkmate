@@ -196,3 +196,15 @@ NEW IN v1.3 — STOP BLUNDERING (Learn > Stop blundering)
   opening (lesson), Your worst piece, and Blunder guard games.
 - Blunder guard (Play a bot > More options): stops a move that loses material and
   shows the opponent's reply. Guard games are unrated.
+
+NEW IN v1.4 — PLAY LIKE THE GREATS, OPENINGS PACK, CLEANER LAYOUT
+- Learn > Play like the greats: style courses for Capablanca, Fischer, Tal,
+  Petrosian, Nimzowitsch, Kasparov, Carlsen and Morphy. Each has the principles
+  of that style (shown on a board) and exercises: hand-made positions checked with
+  the engine, real-game sacrifices and combinations, prophylaxis, and opening
+  theory. "Find my style" asks four questions and marks the two players that fit.
+- Learn > Openings now holds Courses, Library and Quiz. New "Modern & tricky
+  gambits" courses (Alien, Martian, Tennison/ICBM, Halloween, Jerome, Fishing
+  Pole, Bongcloud).
+- Home: the platform name and logo replace the old slogan; less text overall.
+- Game over window has a Home button.
