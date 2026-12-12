@@ -1255,3 +1255,30 @@ body[data-theme="light"] * { text-shadow: none !important; }
   .hub-tabs::-webkit-scrollbar { display: none; }
   .hub-tabs .v-tab { flex: none; white-space: nowrap; padding: 4px 10px 5px; }
 }
+
+/* Play like the greats: walkthroughs */
+.gm-tag { top: 3px; left: 50%; transform: translateX(-50%); font-size: max(9px, calc(var(--size) / 48)); padding: 0 4px; white-space: nowrap; letter-spacing: .02em; }
+.gm-tag.good { background: rgba(48, 120, 30, .92); box-shadow: none; }
+.gm-tag.bad { background: rgba(170, 40, 30, .92); box-shadow: none; }
+.gm-tag.info { background: rgba(30, 90, 160, .92); }
+.gm-ph { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.gm-ph h3 { margin: 0; color: var(--bright); font-size: 15px; }
+.gm-fcount { color: var(--dim); font-size: 12px; white-space: nowrap; }
+.gm-fdots { display: flex; gap: 4px; }
+.gm-fdots i { flex: 1; height: 3px; background: var(--line); }
+.gm-fdots i.seen { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.gm-fdots i.cur { background: var(--accent); }
+.gm-frame p { margin: 0; line-height: 1.55; }
+.gm-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--dim); }
+.gm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.gm-sw { width: 14px; height: 3px; display: inline-block; border-radius: 2px; }
+.gm-sw.green { background: rgb(110, 200, 60); } .gm-sw.red { background: rgb(225, 55, 40); } .gm-sw.blue { background: rgb(70, 165, 255); } .gm-sw.orange { background: rgb(255, 170, 0); }
+.gm-callout { border-left: 3px solid var(--accent); background: var(--well); padding: 8px 10px; font-size: 13px; line-height: 1.5; }
+.gm-callout b { display: block; color: var(--bright); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+.gm-callout.look { border-left-color: rgb(70, 165, 255); }
+.gm-glance { display: grid; gap: 6px; }
+.gm-gl { padding: 8px 10px; }
+.gm-gl p { margin: 0; font-size: 13px; line-height: 1.5; }
+.gm-gl ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
+.gm-gl-h { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; font-weight: bold; }
+.gm-gl.accent { border-color: var(--accent); }

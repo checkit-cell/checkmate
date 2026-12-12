@@ -58,7 +58,7 @@
           { fen: 'r1bqkbnr/ppp1pppp/2n5/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3', task: { accept: ['e5d6'], ok: 'En passant! Your pawn lands on d6 and the d5 pawn disappears.' }, text: 'Capture the d5 pawn en passant by moving your pawn to d6.' },
         ] },
         { id: 'promotion', title: 'Promotion', steps: [
-          { fen: '7k/3P4/8/8/8/8/8/K7 w - - 0 1', text: 'When a pawn reaches the last rank it must be promoted: it turns into a queen, rook, bishop or knight of your choice. Almost always you pick a queen.' },
+          { fen: '7k/3P4/8/8/8/8/8/K7 w - - 0 1', arrows: [['d7', 'd8']], marks: { d8: 'good' }, tags: { d8: ['= queen', 'good'] }, text: 'When a pawn reaches the last rank it must be promoted: it turns into a queen, rook, bishop or knight of your choice. Almost always you pick a queen.' },
           { fen: '7k/3P4/8/8/8/8/8/K7 w - - 0 1', task: { accept: ['d7d8'], ok: 'Promoted! A pawn that runs all the way can become a new queen.' }, text: 'Push the pawn to promote it.' },
         ] },
       ],
@@ -73,14 +73,14 @@
           { fen: '7k/8/8/8/8/8/4q3/4K3 w - - 0 1', task: { accept: ['e1e2'], ok: 'The queen was unprotected, so your king could simply take it.' }, text: 'The queen gives check, but nothing protects it. Capture it with the king.' },
         ] },
         { id: 'mate', title: 'Checkmate', steps: [
-          { fen: '3R2k1/5ppp/8/8/8/8/8/6K1 b - - 0 1', text: 'Checkmate is check with no way out: the king cannot move to safety, the check cannot be blocked, and the attacker cannot be captured. Checkmate ends the game. This is a back-rank mate: Black\'s own pawns trap the king.' },
+          { fen: '3R2k1/5ppp/8/8/8/8/8/6K1 b - - 0 1', arrows: [['d8', 'g8', 'red'], ['d8', 'h8', 'red']], marks: { g8: 'bad', f7: 'hint', g7: 'hint', h7: 'hint' }, tags: { g8: ['mate', 'bad'], g7: ['blocks', 'info'] }, text: 'Checkmate is check with no way out: the king cannot move to safety, the check cannot be blocked, and the attacker cannot be captured. Checkmate ends the game. This is a back-rank mate: Black\'s own pawns trap the king.' },
           { fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', task: { mate: true, ok: 'Checkmate! The king has no escape squares.' }, text: 'Deliver checkmate in one move.' },
           { fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', task: { mate: true, ok: 'Scholar\'s Mate! f7 was defended only by the king.' }, text: 'This position comes from a real opening mistake. Find the checkmate.' },
         ] },
         { id: 'stalemate', title: 'Stalemate and draws', steps: [
-          { fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', text: 'Stalemate: it is Black\'s turn, the king is NOT in check, but Black has no legal move. Stalemate is a draw! Be careful when you are winning.' },
+          { fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', marks: { h8: 'hint', g8: 'bad', g7: 'bad', h7: 'bad' }, tags: { h8: ['no check', 'info'], g8: ['covered', 'bad'] }, text: 'Stalemate: it is Black\'s turn, the king is NOT in check, but Black has no legal move. Stalemate is a draw! Be careful when you are winning.' },
           { fen: '7k/8/6K1/8/8/8/8/5Q2 w - - 0 1', task: { mate: true, ok: 'Checkmate, not stalemate. Qf7?? would have been stalemate.' }, text: 'Checkmate Black in one move, and don\'t stalemate!' },
-          { fen: '8/8/4k3/8/8/3NK3/8/8 w - - 0 1', text: 'Other draws: insufficient material (for example king and knight against king can never checkmate), threefold repetition of the same position, the 50-move rule (50 moves each with no capture or pawn move), and agreement between the players.' },
+          { fen: '8/8/4k3/8/8/3NK3/8/8 w - - 0 1', tags: { d3: ['not enough', 'info'] }, text: 'Other draws: insufficient material (for example king and knight against king can never checkmate), threefold repetition of the same position, the 50-move rule (50 moves each with no capture or pawn move), and agreement between the players.' },
         ] },
       ],
     },
@@ -89,7 +89,7 @@
       lessons: [
         { id: 'values', title: 'What pieces are worth', steps: [
           { fen: START, text: 'Approximate values: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king is priceless. Use these numbers to decide whether a capture or a trade is good for you.' },
-          { fen: '6k1/8/2n5/8/2R1p3/8/8/6K1 w - - 0 1', task: { accept: ['c4c6'], ok: 'Correct: a knight (3) is worth more than a pawn (1).' }, text: 'Your rook can take a pawn or a knight. Take the more valuable piece.' },
+          { fen: '6k1/8/2n5/8/2R1p3/8/8/6K1 w - - 0 1', tags: { e2: ['1', 'info'], g1: ['3', 'info'], f1: ['3', 'info'], h1: ['5', 'info'], d1: ['9', 'info'], e1: ['king', 'good'] }, task: { accept: ['c4c6'], ok: 'Correct: a knight (3) is worth more than a pawn (1).' }, text: 'Your rook can take a pawn or a knight. Take the more valuable piece.' },
           { fen: '6k1/5ppp/8/8/3q4/8/5PPP/3R2K1 w - - 0 1', task: { accept: ['d1d4'], ok: 'You won a queen for nothing.' }, text: 'Look for pieces that are attacked and undefended ("hanging"). Win the black queen.' },
         ] },
       ],
@@ -152,7 +152,7 @@
           { fen: '7k/8/8/8/p7/8/8/4K3 w - - 0 1', task: { accept: ['e1d2', 'e1d1'], ok: 'You are inside the square. The pawn will not escape.' }, text: 'Step into the square to stop the pawn.' },
         ] },
         { id: 'opposition', title: 'The opposition', steps: [
-          { fen: '8/8/4k3/8/4K3/4P3/8/8 b - - 0 1', text: 'Kings can never stand next to each other. When they face each other with one square between them, the side that has to move must give way. That is called the opposition, and it decides most king and pawn endgames.' },
+          { fen: '8/8/4k3/8/4K3/4P3/8/8 b - - 0 1', marks: { e5: 'bad', d5: 'bad', f5: 'bad' }, arrows: [['e6', 'e4', 'blue']], tags: { e5: ['no-go', 'bad'] }, text: 'Kings can never stand next to each other. When they face each other with one square between them, the side that has to move must give way. That is called the opposition, and it decides most king and pawn endgames.' },
           { fen: '8/8/4k3/8/8/4K3/4P3/8 w - - 0 1', task: { accept: ['e3e4'], ok: 'You took the opposition. Black\'s king must step aside and your king advances.' }, text: 'Take the opposition with your king.' },
         ] },
       ],

@@ -225,38 +225,48 @@
   // ---------------------------------------------------------------- lessons
   const LESSONS = {
     habit: [
-      { h: 'Why pieces get lost', p: ['Most lost games below 1500 are not lost to brilliant moves. They are lost to <b>one move that leaves a piece hanging</b>, or to <b>missing what the opponent just threatened</b>.',
+      { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', moves: 'e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#', arrows: [['c4', 'f7', 'red']], marks: { f7: 'bad' }, tags: { f7: ['mate', 'bad'], f6: ['?', 'bad'] }, cap: 'Black played ...Nf6 to attack the queen, and missed that Qh5 also threatened f7. Qxf7 is mate.', h: 'Why pieces get lost', p: ['Most lost games below 1500 are not lost to brilliant moves. They are lost to <b>one move that leaves a piece hanging</b>, or to <b>missing what the opponent just threatened</b>.',
         'You already know enough chess to stop most of these. What is missing is a <b>routine</b>: a few questions you ask every single move, until you do it without thinking.'] },
-      { h: 'Question 1: What did their move do?', p: ['Before thinking about your own plans, look at the piece that just moved. <b>What does it attack now? What did it uncover behind it?</b> Is there a check, a capture or a fork coming?',
+      { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5', arrows: [['c5', 'f2', 'red']], tags: { f2: ['target', 'bad'] }, cap: 'Black just played ...Bc5 (highlighted). Follow the piece that moved: it now aims at f2, next to your king.', h: 'Question 1: What did their move do?', p: ['Before thinking about your own plans, look at the piece that just moved. <b>What does it attack now? What did it uncover behind it?</b> Is there a check, a capture or a fork coming?',
         'This single question stops most surprises. Drill 3 trains it.'] },
-      { h: 'Question 2: What of mine is loose?', p: ['A <b>loose</b> piece is one that is attacked and not defended enough: nothing protects it, or a cheaper piece attacks it (a pawn attacking your knight, a knight attacking your rook).',
+      { fen: 'rnbqkb1r/ppp2pp1/4pn1p/3p2B1/3P4/2N5/PPP1PPPP/R2QKBNR w KQkq - 0 5', arrows: [['h6', 'g5', 'red']], marks: { g5: 'bad' }, tags: { g5: ['loose', 'bad'] }, cap: 'The g5 bishop is attacked by a pawn and defended by nothing: loose. Move it, or defend it, before anything else.', h: 'Question 2: What of mine is loose?', p: ['A <b>loose</b> piece is one that is attacked and not defended enough: nothing protects it, or a cheaper piece attacks it (a pawn attacking your knight, a knight attacking your rook).',
         'Scan your pieces quickly: each one, "who attacks it, who defends it?". Drill 2 trains this until it is fast.'] },
-      { h: 'Question 3: Is my move safe?', p: ['Before you let go of the piece, imagine the position <b>after</b> your move and look at it from your opponent\'s side: <b>what are their checks, captures and threats now?</b>',
+      { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', moves: 'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#', arrows: [['d5', 'e7', 'red'], ['f7', 'e8', 'orange'], ['f7', 'e6', 'orange'], ['e5', 'd7', 'orange']], marks: { e7: 'bad' }, tags: { e7: ['mate', 'bad'], d1: ['bait', 'bad'] }, cap: 'The Légal trap (red: the check, orange: escape squares that are covered): Black grabbed the free queen with ...Bxd1 without checking White\'s checks. Bxf7+ Ke7 Nd5 is mate.', h: 'Question 3: Is my move safe?', p: ['Before you let go of the piece, imagine the position <b>after</b> your move and look at it from your opponent\'s side: <b>what are their checks, captures and threats now?</b>',
         'Moving a piece can leave something behind undefended, or step into an attack. This is the blunder check. Drill 4 trains it.'] },
-      { h: 'Then: your checks, captures, threats', p: ['Only now look for your own chances, in order: <b>checks</b> first, then <b>captures</b>, then <b>threats</b>. Forcing moves are where tactics hide, and opponents leave chances all the time.',
+      { fen: 'r3k2r/pp1b1ppp/4p3/1N6/8/8/PPP2PPP/3RK2R w Kkq - 0 1', arrows: [['b5', 'c7', 'green'], ['b5', 'd6', 'green'], ['d1', 'd7', 'orange']], tags: { c7: ['check', 'good'], d6: ['check', 'good'], d7: ['capture', 'info'] }, cap: 'Forcing moves first: two knight checks and a capture. Nc7+ forks the king and the a8 rook.', h: 'Then: your checks, captures, threats', p: ['Only now look for your own chances, in order: <b>checks</b> first, then <b>captures</b>, then <b>threats</b>. Forcing moves are where tactics hide, and opponents leave chances all the time.',
         'If nothing forcing works, make a plan: lesson 6 shows how. And if you are short on time, at least ask question 3.'] },
     ],
     plan: [
-      { h: 'Feeling lost is normal', p: ['After the opening, the position stops telling you what to do. That is when players drift, move pieces back and forth, and lose material. The fix is a <b>short checklist</b> to go through when nothing is happening.'] },
-      { h: '1. Safety first', p: ['Is your king safe? <b>Castle</b> if you have not. Run the blunder check: is anything loose? Fix that before anything else. A plan is worthless if you hang a piece on the way.'] },
-      { h: '2. Finish developing, connect the rooks', p: ['Are all your pieces off the back rank? Are your rooks connected (nothing between them)? Bring out the last minor piece and the queen a step forward so the rooks see each other.'] },
-      { h: '3. Improve your worst piece', p: ['Find the piece doing the least: a bishop blocked by its own pawns, a knight on the edge, a rook still in the corner. <b>Give it a better square</b>. This is the simplest plan in chess and it is almost never wrong. Drill 7 trains it.'] },
-      { h: '4. Rooks on open files', p: ['A file with no pawns on it is a highway for rooks. Put a rook on an open file (or a half-open one, with only an enemy pawn) and later invade on the 7th rank.'] },
-      { h: '5. Find a target, and a pawn break', p: ['What in the enemy camp is weak? A loose piece, a pawn that can\'t be defended by other pawns, a king with few defenders. Aim pieces at it.',
+      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', cap: 'A typical position after the opening. No tactics, nothing hanging. What now? Go through the checklist.', h: 'Feeling lost is normal', p: ['After the opening, the position stops telling you what to do. That is when players drift, move pieces back and forth, and lose material. The fix is a <b>short checklist</b> to go through when nothing is happening.'] },
+      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', arrows: [['e1', 'g1', 'green']], tags: { g1: ['castle', 'good'] }, cap: 'White\'s king is still in the center. Step 1: castle.', h: '1. Safety first', p: ['Is your king safe? <b>Castle</b> if you have not. Run the blunder check: is anything loose? Fix that before anything else. A plan is worthless if you hang a piece on the way.'] },
+      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6', arrows: [['c1', 'd2', 'green'], ['d1', 'e2', 'green']], marks: { a1: 'hint', f1: 'hint' }, tags: { a1: ['rook', 'info'], f1: ['rook', 'info'] }, cap: 'The c1 bishop and the queen stand between the rooks. Move them and the rooks connect.', h: '2. Finish developing, connect the rooks', p: ['Are all your pieces off the back rank? Are your rooks connected (nothing between them)? Bring out the last minor piece and the queen a step forward so the rooks see each other.'] },
+      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6', arrows: [['b2', 'b3', 'green'], ['c1', 'b2', 'green']], marks: { c1: 'bad' }, tags: { c1: ['worst', 'bad'] }, cap: 'The c1 bishop is White\'s worst piece: blocked by its own e3 pawn. b3 and Bb2 put it on the long diagonal.', h: '3. Improve your worst piece', p: ['Find the piece doing the least: a bishop blocked by its own pawns, a knight on the edge, a rook still in the corner. <b>Give it a better square</b>. This is the simplest plan in chess and it is almost never wrong. Drill 7 trains it.'] },
+      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6 b3 Bb7 Bb2 Rc8', arrows: [['a1', 'c1', 'green'], ['c8', 'c3', 'orange']], tags: { c4: ['half-open', 'info'] }, cap: 'The c-file has no white pawn: it is half-open. Black already put a rook there; White answers with Rc1.', h: '4. Rooks on open files', p: ['A file with no pawns on it is a highway for rooks. Put a rook on an open file (or a half-open one, with only an enemy pawn) and later invade on the 7th rank.'] },
+      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6 b3 Bb7 Bb2 Rc8', arrows: [['e3', 'e4', 'green'], ['d3', 'h7', 'green']], tags: { e4: ['break', 'good'], h7: ['target', 'bad'] }, cap: 'Target: h7, next to Black\'s king (the d3 bishop aims there). Pawn break: e3–e4 hits d5 and opens lines for the pieces.', h: '5. Find a target, and a pawn break', p: ['What in the enemy camp is weak? A loose piece, a pawn that can\'t be defended by other pawns, a king with few defenders. Aim pieces at it.',
         'A <b>pawn break</b> is a pawn move that attacks the enemy pawn chain and opens lines for your pieces. Typically on the side where you have more space.'] },
-      { h: '6. Ask what they want', p: ['Every few moves, ask the question from drill 3 for the whole position: <b>what is my opponent trying to do?</b> Stopping their plan is often the best plan you have.',
+      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6 b3 Bb7 Bb2 Rc8', arrows: [['c6', 'b4', 'red'], ['b4', 'd3', 'red']], tags: { b4: ['wants', 'bad'] }, cap: 'Black\'s idea: ...Nb4 to trade off your strong d3 bishop. A quiet a3 would stop it.', h: '6. Ask what they want', p: ['Every few moves, ask the question from drill 3 for the whole position: <b>what is my opponent trying to do?</b> Stopping their plan is often the best plan you have.',
         'When you finish this course, play the Blunder guard games and run the checklist on every move. It is slow at first and becomes quick.'] },
     ],
   };
   function lesson(id, k) {
     const pages = LESSONS[id];
     const pg = pages[k];
-    // a quiet real middlegame position as a backdrop for the reading
-    if (!V.backdrop) { const x = puzzlePositions(); V.backdrop = x ? x.p1 : new C.Position(); }
-    show(V.backdrop, { flipped: V.backdrop.turn === C.BLACK });
+    ctx.boardEl.querySelectorAll('.vz-label').forEach(x => x.remove());
+    // every page has its own illustration: a position, the moves that lead to it, arrows and square tags
+    const pos = new C.Position(pg.fen || undefined);
+    let last = 0;
+    for (const sn of (pg.moves || '').split(/\s+/).filter(Boolean)) {
+      const l = pos.legalMoves(); const m = l.find(x => pos.san(x, l).replace(/[+#]/g, '') === sn.replace(/[+#]/g, ''));
+      if (!m) break; pos.make(m); last = m;
+    }
+    const sq = n => (8 - +n[1]) * 8 + FILES.indexOf(n[0]);
+    show(pos, { arrows: (pg.arrows || []).map(([a, b, c]) => [sq(a), sq(b), c]), marks: Object.fromEntries(Object.entries(pg.marks || {}).map(([a, b]) => [sq(a), b])),
+      lastMove: last ? [C.mFrom(last), C.mTo(last)] : null, animate: last ? [C.mFrom(last), C.mTo(last)] : null });
+    Object.entries(pg.tags || {}).forEach(([a, [t, kind]]) => label(sq(a), t, 'gm-tag ' + (kind || 'info')));
     const p = panelTop(null);
-    p.append(h('div', { class: 'elo' }, `Page ${k + 1} of ${pages.length}`),
-      h('div', { class: 'ln-text v-inset', html: `<h3>${pg.h}</h3>` + pg.p.map(t => `<p>${t}</p>`).join('') }));
+    p.append(h('div', { class: 'elo' }, `Page ${k + 1} of ${pages.length}`));
+    if (pg.cap) p.append(h('div', { class: 'gm-callout look' }, h('b', {}, 'On the board'), h('div', { html: pg.cap })));
+    p.append(h('div', { class: 'ln-text v-inset', html: `<h3>${pg.h}</h3>` + pg.p.map(t => `<p>${t}</p>`).join('') }));
     const g = h('div', { class: 'btn-grid' }); g.style.gridTemplateColumns = '1fr 1fr';
     g.append(VGUI.button('Back', () => { if (k > 0) lesson(id, k - 1); }),
       k < pages.length - 1 ? VGUI.button('Next', () => lesson(id, k + 1), 'primary')

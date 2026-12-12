@@ -32,22 +32,50 @@
       title: 'World Champion 1921–1927', styles: ['positional', 'endgame'],
       tagline: 'Clear, simple chess. Short, exact calculation, easy trades and won endgames.',
       steps: [
-        { page: 'Who was Capablanca?', text: [
-          'The Cuban champion was famous for games that looked <b>effortless</b>. He rarely went into long, messy calculations. He picked the clear move, traded into endgames he understood, and won them.',
-          'His book <i>Chess Fundamentals</i> (1921) teaches the same approach: simple principles, endgames first.',
-          'This course is for you if you like <b>clean, logical positions</b> more than wild attacks.'] },
-        { page: 'Simplify when you are ahead', fen: '3r2k1/5pp1/7p/3q4/4Q3/2B4P/PP3PP1/R5K1 w - - 0 1', arrows: [['e4', 'd5', 'green']],
-          text: ['When you are up material, <b>trade pieces, not pawns</b>. Every trade makes your extra piece count for more, and takes away your opponent\'s chances to attack.',
-            'Here White is a bishop up. Trading queens with Qxd5 leaves Black with nothing to play for.'] },
-        { page: 'Learn the endgame first', fen: '6k1/pp3ppp/8/8/4P3/1P6/P4PPP/6K1 w - - 0 1', arrows: [['g1', 'f1', 'green'], ['f1', 'e2', 'green']],
-          text: ['In the endgame the king stops hiding and becomes a <b>strong attacking piece</b>. Bring it towards the center as soon as the queens are gone.',
-            'Capablanca advised studying endgames before anything else: they teach you what each piece can really do.'] },
-        { page: 'Calculate short and exact', text: [
-          'Capablanca did not look 15 moves ahead. He looked at the <b>forcing moves</b> (checks, captures, threats), calculated two or three moves of each line <b>accurately</b>, and stopped.',
-          'If a short, clear line wins, take it. A line you can see to the end beats a brilliant one you can\'t.'] },
-        { page: 'Every move has a purpose', text: [
-          'Don\'t make pawn moves "just because". Each pawn move leaves squares behind it that can never be protected by that pawn again.',
-          'Ask before each quiet move: <b>which piece gets better, or which weakness of theirs do I attack?</b>'] },
+        { page: 'Who was Capablanca?', intro: true, text: [
+          'The Cuban champion was famous for games that looked <b>effortless</b>. He rarely went into long, messy calculations. He picked the clear move, traded into endgames he understood, and won them. His book <i>Chess Fundamentals</i> (1921) teaches the same approach.'],
+          glance: { for: 'Players who like clear, logical positions and want to convert more won games.',
+            do: ['Trade pieces when you are ahead', 'Walk your king to the center in endgames', 'Calculate only forcing moves, 2 or 3 moves deep', 'Give every quiet move a purpose'],
+            unique: 'You don\'t win with brilliance. You make the game so simple that your small advantages decide it.' } },
+        { page: 'Simplify when you are ahead', fen: '3r2k1/5pp1/7p/3q4/4Q3/2B4P/PP3PP1/R5K1 w - - 0 1',
+          frames: [
+            { marks: { c3: 'good' }, tags: { c3: ['+3', 'good'] }, text: '<b>Count first.</b> White has queen, rook and bishop. Black has queen and rook. White is a bishop up.' },
+            { arrows: [['d5', 'a2', 'red'], ['d5', 'd1', 'red']], tags: { a2: ['target', 'bad'] }, text: 'While the queens stay on, Black still has <b>threats</b>: the queen eyes the a2 pawn and checks on your back rank. The queen is Black\'s only real chance.' },
+            { moves: 'Qxd5 Rxd5', text: '<b>Qxd5 Rxd5.</b> One trade, and every Black threat is gone.' },
+            { moves: 'Qxd5 Rxd5', arrows: [['g1', 'f1', 'green'], ['f1', 'e2', 'green'], ['b2', 'b4', 'green'], ['a2', 'a4', 'green']], text: 'Now the plan is easy: <b>king to the center</b>, queenside pawns forward, the extra bishop supports them. Black has nothing to attack.' },
+          ],
+          why: 'Your extra piece is a bigger share of a smaller army. A bishop up with nine pieces each is a small edge; a bishop up with two pieces each is usually a win. Trades also remove the pieces your opponent needs to cause trouble.',
+          look: 'Trade <b>pieces</b>, not pawns: pawns are what you will promote. Trade off your opponent\'s most active piece first.' },
+        { page: 'In the endgame, the king fights', fen: '6k1/pp3ppp/8/8/4P3/1P6/P4PPP/6K1 w - - 0 1',
+          frames: [
+            { marks: { g1: 'bad' }, tags: { g1: ['idle', 'bad'] }, text: 'The queens are gone, so there is no mating attack to fear. A king sitting on g1 now wastes a whole piece.' },
+            { moves: 'Kf1 Kf8 Ke2 Ke7 Kd3 Kd6 Kc4', marks: { c4: 'good' }, tags: { c4: ['active', 'good'] }, arrows: [['c4', 'b5', 'green'], ['c4', 'd5', 'green']],
+              text: '<b>Kf1, Ke2, Kd3, Kc4.</b> Four moves later the king stands in the middle, controls b5 and d5, and supports your pawns.' },
+            { moves: 'Kf1 Kf8 Ke2 Ke7 Kd3 Kd6 Kc4', arrows: [['b3', 'b5', 'green'], ['b5', 'b8', 'green']], tags: { b8: ['queen', 'good'] },
+              text: 'Next comes b4–b5 to make a passed pawn, with the king right behind it. Black\'s king can\'t stop that pawn and guard the kingside at the same time.' },
+          ],
+          why: 'With little material left, nothing can mate the king, so it becomes a strong fighting piece. In pawn endgames the side whose king reaches the center first usually wins.',
+          look: 'As soon as the queens come off, count: whose king gets to the center first?' },
+        { page: 'Calculate short and exact', fen: 'r3k2r/pp1b1ppp/4p3/1N6/8/8/PPP2PPP/3RK2R w Kkq - 0 1',
+          frames: [
+            { arrows: [['b5', 'c7', 'green'], ['b5', 'd6', 'green'], ['d1', 'd7', 'orange']], tags: { c7: ['1', 'info'], d6: ['2', 'info'], d7: ['3', 'info'] },
+              text: '<b>Step 1: list only forcing moves.</b> Checks first (1 and 2), then captures (3). Ignore everything else for now.' },
+            { moves: 'Nc7+', arrows: [['c7', 'e8', 'red'], ['c7', 'a8', 'red']], tags: { e8: ['check', 'bad'], a8: ['hit', 'bad'] },
+              text: '<b>Step 2: follow each one, 2 or 3 moves deep.</b> Nc7+ checks the king and attacks the a8 rook at once: a fork.' },
+            { moves: 'Nc7+ Ke7 Nxa8 Rxa8', tags: { a8: ['White +2', 'good'] },
+              text: '<b>Step 3: judge the end position.</b> Black must move the king, White takes the rook, and after ...Rxa8 White has won a rook for a knight. Clear, short, done.' },
+          ],
+          why: 'Forcing moves leave your opponent only a few replies, so you can calculate them exactly. Two moves seen perfectly beat ten moves guessed.',
+          look: 'Stop calculating when you reach a position you can judge, like "I am up material and nothing of mine hangs."' },
+        { page: 'Every move has a purpose', fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4',
+          frames: [
+            { arrows: [['f1', 'c4', 'green'], ['f1', 'b5', 'green'], ['h2', 'h3', 'red']], tags: { h3: ['?', 'bad'], c4: ['develops', 'good'] },
+              text: 'Compare: Bc4 or Bb5 bring a new piece into play. h3 does nothing for White\'s plan.' },
+            { moves: 'g4', marks: { f4: 'bad', h4: 'bad' }, arrows: [['f6', 'g4', 'red']], tags: { f4: ['hole', 'bad'], h4: ['hole', 'bad'] },
+              text: 'Pawn moves can\'t be taken back. After g4, the f4 and h4 squares can never be guarded by a pawn again, and the g4 pawn itself is hanging.' },
+          ],
+          why: 'Each pawn move leaves weak squares behind it. Capablanca kept his pawns healthy, so his pieces always had safe squares and his opponent\'s pieces had none.',
+          look: 'Before any quiet move, ask: which piece gets better, or which of their weaknesses does this hit?' },
         { ex: 'find', fen: '3r2k1/5pp1/7p/3q4/4Q3/2B4P/PP3PP1/R5K1 w - - 0 1', good: ['Qxd5'], prompt: 'You are a bishop up. Play the Capablanca move.',
           hint: 'What happens to Black\'s chances if the queens come off?', why: 'Trading queens kills all of Black\'s counterplay. A bishop up with no queens is an easy win.' },
         { ex: 'find', fen: '6k1/pp3ppp/8/8/4P3/1P6/P4PPP/6K1 w - - 0 1', good: ['Kf1'], prompt: 'A pawn up in a pawn endgame. What is your first job?',
@@ -64,26 +92,39 @@
       title: 'World Champion 1972–1975', styles: ['positional', 'openings'],
       tagline: 'Every piece working, deep opening preparation and crystal-clear technique.',
       steps: [
-        { page: 'Who was Bobby Fischer?', text: [
-          'The American champion beat Boris Spassky in Reykjavík in 1972. He prepared his openings more deeply than anyone of his time, called 1.e4 "best by test", and played with a rare clarity: <b>every piece had a job</b>.',
-          'He also invented Fischer Random (Chess960), which you can play in our Variants section.',
-          'This course is for you if you want <b>active pieces and clear plans</b>, and you like knowing your openings well.'] },
+        { page: 'Who was Bobby Fischer?', intro: true, text: [
+          'The American champion beat Boris Spassky in Reykjavík in 1972. He prepared his openings more deeply than anyone of his time, called 1.e4 "best by test", and played with rare clarity: <b>every piece had a job</b>. He also invented Fischer Random (Chess960), which you can play in Variants.'],
+          glance: { for: 'Players who want active pieces and clear plans, and like to know their openings well.',
+            do: ['Sort your pieces into workers, lazy pieces and traitors', 'Fix traitors first, then wake up lazy pieces', 'Put rooks on open files and the 7th rank', 'Learn your openings with the reasons'],
+            unique: 'A simple checklist for every quiet position: you always know which piece to improve next.' } },
         { page: 'Workers, lazy pieces and traitors', fen: 'r1bq1rk1/pp3ppp/2n1pn2/3p4/2PP4/2PB4/P2NQPPP/R1B2RK1 w - - 0 1',
-          marks: { d3: 'good', d2: 'bad', c1: 'hint', a1: 'hint' },
-          text: ['A popular coaching method (it is usually credited to the Soviet chess school) sorts every piece into three groups:',
-            '<b>Workers</b> (green): active pieces that help your plan. The d3 bishop aims at Black\'s king.',
-            '<b>Lazy pieces</b> (blue): pieces doing nothing, like the c1 bishop and the a1 rook.',
-            '<b>Traitors</b> (red): pieces that do nothing <i>and</i> get in the way of others. The d2 knight blocks the c1 bishop.',
-            'Fischer\'s games are a great example: he kept turning lazy pieces into workers until all of them pointed at a target.'] },
-        { page: 'Fix the traitors first', fen: 'r1bq1rk1/pp3ppp/2n1pn2/3p4/2PP4/2PB4/P2NQPPP/R1B2RK1 w - - 0 1', arrows: [['d2', 'f3', 'green'], ['c1', 'a3', 'green']],
-          text: ['A traitor costs you two pieces: itself and the one it blocks. Moving the d2 knight to f3 turns it into a worker <b>and</b> frees the c1 bishop.',
-            'When you don\'t know what to do, find your traitors and lazy pieces and give them work.'] },
-        { page: 'Rooks to open files and the 7th rank', fen: '2r3k1/pp3ppp/8/8/8/7P/PP3PP1/3R2K1 w - - 0 1', arrows: [['d1', 'd7', 'green']],
-          text: ['Rooks need open files. Once a rook reaches the 7th rank, it attacks the pawns from the side, where they can\'t defend each other, and traps the enemy king.',
-            'Note White\'s h3 pawn: a little "air" for the king, so the back rank can\'t be mated while the rook is away.'] },
-        { page: 'Know your openings, understand your plans', text: [
-          'Fischer studied openings deeply, but he also understood the <b>plans</b> behind them. Moves you memorise without the reason are forgotten the moment the opponent leaves the book.',
-          'Our Opening courses explain every move. Pick one or two openings and learn them properly.'] },
+          frames: [
+            { text: 'A popular coaching method, usually credited to the Soviet chess school, sorts every piece into three groups. Fischer\'s games show it beautifully: he kept turning idle pieces into working ones. Let\'s sort White\'s pieces.' },
+            { marks: { d3: 'good' }, arrows: [['d3', 'h7', 'green']], tags: { d3: ['worker', 'good'] }, text: '<b>Workers</b> help the plan. The d3 bishop aims straight at h7, next to Black\'s king.' },
+            { marks: { c1: 'hint', a1: 'hint' }, tags: { c1: ['lazy', 'info'], a1: ['lazy', 'info'] }, text: '<b>Lazy pieces</b> do nothing. The c1 bishop can\'t move at all, and the a1 rook has no open file.' },
+            { marks: { d2: 'bad', c1: 'hint' }, arrows: [['c1', 'd2', 'red']], tags: { d2: ['traitor', 'bad'] }, text: 'A <b>traitor</b> does nothing <i>and</i> blocks a friend: the d2 knight stands on the c1 bishop\'s only diagonal.' },
+            { moves: 'Nf3', marks: { f3: 'good' }, arrows: [['f3', 'e5', 'green'], ['f3', 'g5', 'green'], ['c1', 'g5', 'green'], ['c1', 'a3', 'green']], tags: { f3: ['worker', 'good'], c1: ['free', 'good'] },
+              text: '<b>One move, Nf3:</b> the knight joins the play (eyeing e5 and g5) and the c1 bishop is free. Two pieces improved with one move.' },
+          ],
+          why: 'Your position is only as strong as the pieces actually taking part. A traitor costs you two pieces at once, which is why fixing it gives the biggest gain.',
+          look: 'In every quiet position, find your worst piece. If it is blocking another piece, move it first.' },
+        { page: 'Rooks to open files and the 7th rank', fen: '2r3k1/pp3ppp/8/8/8/7P/PP3PP1/3R2K1 w - - 0 1',
+          frames: [
+            { arrows: [['d1', 'd7', 'green']], marks: { h3: 'good' }, tags: { d4: ['open', 'info'], h3: ['air', 'good'] },
+              text: 'The d-file is <b>open</b>: no pawns on it. A rook can travel all the way to d7. The h3 pawn gives the king "air", so the back rank is safe while the rook is away.' },
+            { moves: 'Rd7', arrows: [['d7', 'b7', 'red'], ['d7', 'f7', 'red']], tags: { b7: ['hit', 'bad'], f7: ['hit', 'bad'] },
+              text: 'On the 7th rank the rook attacks pawns <b>from the side</b>, where other pawns can\'t protect them. b7 and f7 are both attacked.' },
+            { moves: 'Rd7 b6 Rxa7', tags: { a7: ['+1', 'good'] }, text: 'If Black saves b7 by pushing ...b6, Rxa7 just takes the next pawn. And the rook keeps Black\'s king locked on the back rank.' },
+          ],
+          why: 'Pawns start on the 2nd and 7th ranks, so a rook there attacks them where they are weakest. It also cuts off the enemy king.',
+          look: 'Open files first, then the 7th rank. Check your own back rank before the rook leaves it.' },
+        { page: 'Know your openings, and why', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+          frames: [
+            { moves: 'e4', arrows: [['e4', 'd5', 'green'], ['e4', 'f5', 'green'], ['f1', 'b5', 'blue'], ['d1', 'h5', 'blue']], tags: { e4: ['center', 'good'] },
+              text: '1.e4, Fischer\'s favourite. Know <b>why</b> it works: the pawn grabs central squares (green) and opens lines for the bishop and queen (blue).' },
+          ],
+          why: 'Moves you memorise without the reason are forgotten the moment your opponent leaves the book. Plans you understand still work.',
+          look: 'For each opening move you learn, say in one sentence what it does. Our Opening courses do this for every move.' },
         { ex: 'classify', fen: 'r1bq1rk1/pp3ppp/2n1pn2/3p4/2PP4/2PB4/P2NQPPP/R1B2RK1 w - - 0 1',
           pieces: [['d3', 'worker', 'The d3 bishop aims at h7 and Black\'s king. It is working.'],
             ['d2', 'traitor', 'The d2 knight sits in front of the c1 bishop: it does nothing and blocks a friend.'],
@@ -102,18 +143,33 @@
       title: 'World Champion 1960–1961', styles: ['attack'],
       tagline: 'The magician: sacrifices, initiative and problems the opponent can\'t solve.',
       steps: [
-        { page: 'Who was Mikhail Tal?', text: [
-          'Known as the "Magician from Riga", Tal became World Champion at 23 with a style nobody had seen: he gave away pieces to rip open the position and <b>drown his opponents in complications</b>.',
-          'This course is for you if you love <b>attacking the king</b> and don\'t mind being a pawn or a piece down for it.'] },
-        { page: 'Initiative beats material', text: [
-          'The <b>initiative</b> means you are the one making threats, and your opponent has to answer them. While they answer, they can\'t carry out their own plans.',
-          'A pawn or even a piece is often a fair price for a lasting initiative, especially against a king with few defenders.'] },
-        { page: 'Open lines to the king', fen: 'r1bq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1', arrows: [['d3', 'h7', 'red'], ['f3', 'g5', 'green'], ['d1', 'h5', 'green']],
-          text: ['The classic <b>Greek gift</b>: Bxh7+ Kxh7, Ng5+ and Qh5. The bishop is sacrificed to drag the king out, and the knight and queen arrive with checks and mate threats.',
-            'Look for it when you have a bishop on d3, a knight that can reach g5, a queen that can reach h5, and no black knight on f6 to defend h7.'] },
+        { page: 'Who was Mikhail Tal?', intro: true, text: [
+          'Known as the "Magician from Riga", Tal became World Champion at 23 with a style nobody had seen: he gave away material to rip open the position and <b>drown his opponents in complications</b>.'],
+          glance: { for: 'Players who love attacking the king and don\'t mind being material down for it.',
+            do: ['Count attackers against defenders near the king', 'Sacrifice to open lines towards the king', 'Calculate every check and capture before you sacrifice'],
+            unique: 'You trade material for time and activity. Your opponent has to find the only good moves while you just keep attacking.' } },
+        { page: 'Initiative beats material', fen: 'r1bq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1',
+          frames: [
+            { marks: { d3: 'good', f3: 'good', d1: 'good' }, arrows: [['d3', 'h7', 'green'], ['f3', 'g5', 'green'], ['d1', 'h5', 'green']],
+              tags: { d3: ['A', 'good'], f3: ['A', 'good'], d1: ['A', 'good'] }, text: '<b>Count the attackers</b>: pieces that can reach Black\'s king quickly. White has three: the d3 bishop, the f3 knight and the queen.' },
+            { marks: { f6: 'bad', h7: 'bad' }, arrows: [['e5', 'f6', 'red']], tags: { f6: ['no knight', 'bad'], g8: ['D', 'info'] },
+              text: '<b>Count the defenders.</b> Black\'s best defender, a knight on f6, is kept away by the e5 pawn. Black\'s king is almost alone.' },
+          ],
+          why: 'The <b>initiative</b> means you are the one making threats. While your opponent answers them, they can\'t carry out their own plans. Three attackers against one defender is when material stops mattering.',
+          look: 'Attackers near the king outnumber defenders? That is when to look for a sacrifice.' },
+        { page: 'Open lines to the king: the Greek gift', fen: 'r1bq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1',
+          frames: [
+            { arrows: [['d3', 'h7', 'red']], tags: { h7: ['target', 'bad'] }, text: 'The classic sacrifice. The bishop takes on h7 with check.' },
+            { moves: 'Bxh7+ Kxh7', arrows: [['f3', 'g5', 'green']], tags: { h7: ['pulled out', 'bad'] }, text: '<b>Bxh7+ Kxh7.</b> White is a piece down, but the king has been dragged out of its shelter.' },
+            { moves: 'Bxh7+ Kxh7 Ng5+ Kg8', arrows: [['d1', 'h5', 'green']], tags: { g5: ['check', 'good'] }, text: '<b>Ng5+</b> forces the king back with check, and the queen\'s path to h5 is now open.' },
+            { moves: 'Bxh7+ Kxh7 Ng5+ Kg8 Qh5', arrows: [['h5', 'h7', 'red'], ['g5', 'h7', 'red']], marks: { h7: 'bad' }, tags: { h7: ['mate!', 'bad'] },
+              text: '<b>Qh5</b> threatens Qh7 mate, with two pieces hitting h7. Black must give back material, and White\'s attack goes on.' },
+          ],
+          why: 'A sacrifice is an investment: you pay material, and you get time (checks) and open lines. It works because every White move is a threat, so Black never gets a free move to defend.',
+          look: 'Bishop aiming at h7, a knight that can reach g5, a queen that can reach h5, and no black knight on f6.' },
         { page: 'Calculate the forcing moves', text: [
-          'Tal\'s sacrifices worked because he saw the <b>forcing</b> replies: checks and captures leave the opponent very few choices, so you can calculate them.',
-          'Before you sacrifice, ask: after my sacrifice, what are their checks, captures and threats? If you can\'t answer, the sacrifice is a gamble.'] },
+          'Tal\'s sacrifices worked because he saw the <b>forcing</b> replies. Checks and captures leave the opponent very few choices, so you can calculate them.',
+          'Before you sacrifice, ask: after my sacrifice, what are <b>their</b> checks, captures and threats? If you can\'t answer, the sacrifice is a gamble.'] },
         { ex: 'find', fen: 'r1bq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 1', good: ['Bxh7+'], prompt: 'All the ingredients are there. Strike!',
           hint: 'Bishop on d3, knight ready for g5, queen ready for h5.', why: 'Bxh7+ Kxh7 Ng5+ is the Greek gift. Black\'s king is dragged into the open and White\'s pieces arrive with tempo.' },
         { ex: 'puzzle', theme: 'sacrifice', prompt: 'A real game. Find the sacrifice that breaks through.' },
@@ -127,21 +183,37 @@
       title: 'World Champion 1963–1969', styles: ['defence', 'positional'],
       tagline: 'Prophylaxis: see the opponent\'s plan first, and stop it before it starts.',
       steps: [
-        { page: 'Who was Tigran Petrosian?', text: [
-          '"Iron Tigran" was famously hard to beat. His secret was <b>prophylaxis</b>: before thinking about his own plans, he asked what his opponent wanted, and stopped it.',
-          'This course is for you if you <b>lose games to surprise attacks</b>, or you like solid positions where the opponent slowly runs out of ideas.'] },
-        { page: 'Ask: what do they want?', text: [
-          'Every few moves, imagine it is your opponent\'s turn again. <b>What would they play?</b> A check? A knight jump? A pawn break?',
-          'If their best idea is dangerous, stopping it is often your best move, even if it looks quiet.'] },
-        { page: 'Stop it cheaply', fen: 'r2q1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PP1/R2Q1RK1 w - - 0 1', arrows: [['c6', 'b4', 'red'], ['a2', 'a3', 'green']],
-          text: ['Here Black would like ...Nb4, hitting the d3 bishop. A little a2–a3 takes the b4 square away for good.',
-            'The best prophylactic moves are cheap: a pawn move or a piece step that kills a plan.'] },
+        { page: 'Who was Tigran Petrosian?', intro: true, text: [
+          '"Iron Tigran" was famously hard to beat. His secret was <b>prophylaxis</b>: before thinking about his own plans, he asked what his opponent wanted, and stopped it.'],
+          glance: { for: 'Players who lose games to surprise attacks, or who like solid positions where the opponent slowly runs out of ideas.',
+            do: ['Before every move, ask what your opponent wants', 'Stop their best idea with a cheap, quiet move', 'Give back material if it kills their counterplay'],
+            unique: 'You play your opponent\'s plan before your own. Fewer flashy wins, far fewer sudden losses.' } },
+        { page: 'Ask: what do they want?', fen: '4r1k1/pp2qppp/8/8/8/1B6/PPQ2PPP/3R2K1 w - - 0 1',
+          frames: [
+            { text: 'White is a bishop up and it is White\'s move. Before looking for your own plan, <b>pretend it is Black\'s move</b>. What would Black play?' },
+            { arrows: [['e7', 'e1', 'red'], ['e8', 'e1', 'red']], marks: { e1: 'bad', g1: 'bad' }, tags: { e1: ['Qe1+!', 'bad'] },
+              text: 'Black would play <b>...Qe1+!</b> After Rxe1 Rxe1 it is mate, because the f2, g2 and h2 pawns box your king in.' },
+            { moves: 'h3', marks: { h2: 'good' }, arrows: [['g1', 'h2', 'green']], tags: { h2: ['escape', 'good'] }, text: '<b>h3</b> gives the king an escape square. One quiet move, and the whole idea is dead.' },
+            { moves: 'h3 Qe1+ Rxe1 Rxe1+ Kh2', marks: { h2: 'good' }, tags: { h2: ['safe', 'good'] },
+              text: 'If Black tries it anyway: ...Qe1+ Rxe1 Rxe1+ Kh2, and Black has just lost the queen for a rook.' },
+          ],
+          why: 'Most games are lost to an idea the loser never looked for. Seeing it costs you one quiet move. Missing it costs you the game.',
+          look: 'After every opponent move: what does it attack, and what would they play if it were their turn again?' },
+        { page: 'Stop it cheaply', fen: 'r2q1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R2Q1RK1 w - - 0 1',
+          frames: [
+            { arrows: [['c6', 'b4', 'red'], ['b4', 'd3', 'red']], tags: { b4: ['wants', 'bad'], d3: ['target', 'bad'] },
+              text: 'Black\'s knight wants to jump to <b>b4</b>, hit your d3 bishop and trade it off.' },
+            { moves: 'a3', marks: { b4: 'good' }, arrows: [['a3', 'b4', 'green']], tags: { b4: ['covered', 'good'] },
+              text: '<b>a3</b> covers b4 for good. One pawn move, and a whole plan is gone.' },
+          ],
+          why: 'The best prophylactic moves are cheap: a pawn move or a small piece step that takes away the one square their plan needs.',
+          look: 'Find the square their piece needs, then cover it, ideally with a pawn.' },
         { page: 'Give back material to stay safe', text: [
-          'Petrosian often gave up the exchange (a rook for a bishop or knight) to destroy the opponent\'s most dangerous piece or plan.',
-          'Being slightly down in material is fine if the opponent has no way to make progress.'] },
+          'Petrosian often gave up the exchange (a rook for a bishop or knight) to destroy his opponent\'s most dangerous piece.',
+          'Being slightly down in material is fine if your opponent has no way to make progress.'] },
         { ex: 'find', fen: '4r1k1/pp2qppp/8/8/8/1B6/PPQ2PPP/3R2K1 w - - 0 1', good: ['h3', 'g3', 'h4', 'f3'], prompt: 'You are a bishop up. What is Black threatening, and how do you stop it?',
           hint: 'Look at the e-file and at your back rank.', why: 'Black threatens ...Qe1+ Rxe1 Rxe1 mate. Giving your king "air" (h3, for example) ends all back-rank tricks for good.' },
-        { ex: 'find', fen: 'r2q1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PP1/R2Q1RK1 w - - 0 1', good: ['a3'], prompt: 'Find the quiet move that stops Black\'s knight.',
+        { ex: 'find', fen: 'r2q1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R2Q1RK1 w - - 0 1', good: ['a3'], prompt: 'Find the quiet move that stops Black\'s knight.',
           hint: 'Where does the c6 knight want to go?', why: 'a3 takes away the b4 square, so the knight can never hit your bishop from there.' },
         { ex: 'prophy', prompt: 'A real game. Your opponent has a strong idea. Find a move that stops it.' },
         { ex: 'prophy', prompt: 'Another real game. Look at it from their side first.' },
@@ -153,17 +225,32 @@
       title: 'Author of My System (1925)', styles: ['positional', 'defence'],
       tagline: 'Blockade, overprotection and restraint: the ideas behind modern strategy.',
       steps: [
-        { page: 'Who was Aron Nimzowitsch?', text: [
-          'Nimzowitsch never became champion, but his book <i>My System</i> shaped how strong players think about strategy. He was a leader of the "hypermodern" school, which controlled the center with pieces from a distance instead of occupying it with pawns.',
-          'This course is for you if you like to <b>understand why</b> a move is good, not just that it is.'] },
-        { page: 'Blockade passed pawns', fen: '3r1bk1/pp3ppp/8/8/3p4/8/PP3PPP/2R1N1K1 w - - 0 1', arrows: [['e1', 'd3', 'green']],
-          text: ['A passed pawn wants to run. The best way to stop it is to put a piece <b>directly in front of it</b>, and the knight is the best blockader: it keeps working from that square.',
-            'Here Nd3 stops the d-pawn for good.'] },
+        { page: 'Who was Aron Nimzowitsch?', intro: true, text: [
+          'Nimzowitsch never became champion, but his book <i>My System</i> shaped how strong players think about strategy. He led the "hypermodern" school, which controlled the center with pieces from a distance instead of filling it with pawns.'],
+          glance: { for: 'Players who want to understand why a move is good, not just which move to play.',
+            do: ['Blockade passed and isolated pawns with a knight', 'Overprotect your key squares', 'Restrain, then blockade, then destroy weak pawns'],
+            unique: 'Strategy as a system: a few clear ideas that tell you what to do in almost any quiet position.' } },
+        { page: 'Blockade passed pawns', fen: '3r1bk1/pp3ppp/8/8/3p4/8/PP3PPP/2R1N1K1 w - - 0 1',
+          frames: [
+            { arrows: [['d4', 'd1', 'red'], ['d8', 'd4', 'orange']], tags: { d1: ['queen?', 'bad'] },
+              text: 'Black\'s d-pawn is <b>passed</b>: no white pawn can stop it. It needs three moves to promote, and the rook backs it up.' },
+            { moves: 'Nd3', marks: { d3: 'good' }, arrows: [['d3', 'b4', 'green'], ['d3', 'c5', 'green'], ['d3', 'e5', 'green'], ['d3', 'f4', 'green']], tags: { d3: ['blockade', 'good'] },
+              text: '<b>Nd3</b> sits right in front of the pawn. A pawn can never attack the square straight ahead, so the knight is safe there, and it still controls four squares.' },
+          ],
+          why: 'A blocked pawn is no longer dangerous, and later it often becomes a target. Knights are the best blockaders because they keep all their power on the blockading square; a rook or queen would be wasted there.',
+          look: 'When your opponent gets a passed or isolated pawn, put a piece (ideally a knight) on the square in front of it.' },
+        { page: 'The isolated pawn', fen: 'r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PP1/R1BQ1RK1 b - - 0 1',
+          frames: [
+            { marks: { d4: 'bad', c4: 'hint', e4: 'hint' }, tags: { d4: ['isolated', 'bad'] },
+              text: 'White\'s d4 pawn has no pawns on the files next to it: it is <b>isolated</b>. Only pieces can defend it, and the square in front of it (d5) can never be attacked by a pawn.' },
+            { moves: 'Nd5', marks: { d5: 'good' }, arrows: [['d5', 'c3', 'green'], ['d5', 'e3', 'green'], ['d5', 'f4', 'green'], ['d5', 'b4', 'green']], tags: { d5: ['blockade', 'good'] },
+              text: '<b>...Nd5</b> blockades it on the perfect square. The pawn is frozen, and the knight eyes c3, e3, f4 and b4.' },
+          ],
+          why: 'Restrain, blockade, destroy: first stop the pawn moving, then sit in front of it, and only then attack it with everything.',
+          look: 'Weak pawns in front of a hole. The hole is where your knight belongs.' },
         { page: 'Overprotect your strong points', text: [
           'If one square or pawn is the key to your position (a strong central pawn, an outpost), defend it <b>more times than it is attacked</b>.',
           'Overprotection sounds passive, but the defending pieces end up well placed, and you can move any one of them later without worrying.'] },
-        { page: 'Restrain, blockade, destroy', text: [
-          'Nimzowitsch\'s plan against an enemy pawn: first <b>restrain</b> it (control the square in front of it), then <b>blockade</b> it (put a piece there), then <b>destroy</b> it (attack it with everything).'] },
         { ex: 'find', fen: '3r1bk1/pp3ppp/8/8/3p4/8/PP3PPP/2R1N1K1 w - - 0 1', good: ['Nd3'], prompt: 'Black has a dangerous passed pawn. Stop it.',
           hint: 'Which piece is the best blockader, and where should it stand?', why: 'Nd3 sits right in front of the pawn. It can\'t be pushed away by the pawn, and the knight still controls b4, c5, e5 and f4.' },
         { ex: 'find', fen: 'r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PP1/R1BQ1RK1 b - - 0 1', good: ['Nd5', 'Nb4'], prompt: 'You are Black against an isolated d-pawn. Blockade it.',
@@ -177,18 +264,27 @@
       title: 'World Champion 1985–2000', styles: ['openings', 'attack'],
       tagline: 'Deep opening preparation and dynamic, energetic play.',
       steps: [
-        { page: 'Who was Garry Kasparov?', text: [
-          'Kasparov was world number one for about twenty years. He was known for <b>deep opening preparation</b> and for <b>dynamic</b> play: active pieces and the initiative counted for more than a perfect pawn structure.',
-          'This course is for you if you enjoy <b>studying openings</b> and want to come out of the opening with a plan and good pieces.'] },
-        { page: 'Prepare your openings', text: [
-          'Strong players don\'t play the opening from scratch. They know the main lines, so they spend their thinking time where it matters.',
-          'But memorising is not enough: for each move of your opening, know <b>why</b> it is played. That is what lets you punish an opponent who leaves the book.'] },
+        { page: 'Who was Garry Kasparov?', intro: true, text: [
+          'Kasparov was world number one for about twenty years. He was known for <b>deep opening preparation</b> and for <b>dynamic</b> play: active pieces and the initiative counted for more than a perfect pawn structure.'],
+          glance: { for: 'Players who enjoy studying openings and want to come out of the opening with a plan.',
+            do: ['Build a repertoire: one opening for White, one defense against 1.e4 and 1.d4', 'Learn the reason behind every move', 'Use a lead in development before it disappears'],
+            unique: 'Your homework does the work. You reach good positions without spending your clock, and you know the plans better than your opponent.' } },
+        { page: 'Every theory move has a reason', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+          frames: [
+            { moves: 'e4 c5', arrows: [['c5', 'd4', 'green']], tags: { c5: ['fights d4', 'good'] }, text: 'The Sicilian, Kasparov\'s favourite defense. <b>...c5</b> fights for d4 from the side, so the game is unbalanced from move one.' },
+            { moves: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3', marks: { d4: 'good' }, tags: { c8: ['half-open', 'info'] }, arrows: [['c8', 'c3', 'orange']],
+              text: 'After ...cxd4 Black traded a side pawn for White\'s central one. Black gets the half-open c-file (orange) to attack along later.' },
+            { moves: 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', arrows: [['a6', 'b5', 'green'], ['d4', 'b5', 'red'], ['f1', 'b5', 'red']], tags: { a6: ['Najdorf', 'good'] },
+              text: '<b>...a6</b>, the Najdorf. It looks slow, but it stops Nb5 and Bb5 (red) and prepares ...b5 to expand on the queenside (green). Every move has a job.' },
+          ],
+          why: 'When you know why each move is played, you also know what to do when your opponent leaves the book: punish the move that ignores the idea.',
+          look: 'For every opening move you learn, say what it attacks, defends or prepares.' },
         { page: 'Dynamic beats static', text: [
-          'A "static" advantage lasts (a better pawn structure, the bishop pair). A "dynamic" one has to be used now (a lead in development, an attack).',
-          'If you have the dynamic advantage, <b>act fast</b>: open lines, make threats. If you wait, it disappears.'] },
+          'A <b>static</b> advantage lasts: a better pawn structure, the bishop pair. A <b>dynamic</b> one has to be used now: a lead in development, an attack.',
+          'If you have the dynamic advantage, <b>act fast</b>: open lines and make threats. If you wait, it disappears.'] },
         { page: 'How to train like this', text: [
-          'Pick one opening for White and one defense against 1.e4 and 1.d4 from our Opening courses. Learn them, then practise them in the drill and the quiz.',
-          'The exercises below test whether you know the theory move in real openings from our library.'] },
+          'Pick one opening for White and one defense against 1.e4 and 1.d4 from Openings. Learn the courses, then test yourself in the drill and the quiz.',
+          'The exercises below check whether you know the theory move in real openings from our library.'] },
         { ex: 'book', prompt: 'A real opening. Play the main-line theory move.' },
         { ex: 'book', prompt: 'Another opening. What does theory say here?' },
         { ex: 'book', prompt: 'Keep going: the book move, please.' },
@@ -202,24 +298,36 @@
       title: 'World Champion 2013–2023', styles: ['endgame', 'positional'],
       tagline: 'Squeeze small edges, keep playing, and outplay people in the endgame.',
       steps: [
-        { page: 'Who is Magnus Carlsen?', text: [
-          'The Norwegian held the world title for ten years and the highest rating ever reached. He often avoids sharp opening theory, gets a <b>playable position</b>, and then outplays opponents move by move, often deep into the endgame.',
-          'This course is for you if you like <b>long, patient games</b> and want to win "equal" positions.'] },
-        { page: 'A playable position is enough', text: [
-          'You don\'t need a big advantage after the opening. A solid position with chances is enough, as long as <b>you understand it</b> better than your opponent.'] },
+        { page: 'Who is Magnus Carlsen?', intro: true, text: [
+          'The Norwegian held the world title for ten years and reached the highest rating ever. He often avoids sharp opening theory, gets a <b>playable position</b>, and then outplays opponents move by move, often deep into the endgame.'],
+          glance: { for: 'Players who like long, patient games and want to win positions that look equal.',
+            do: ['Get a playable position instead of memorising theory', 'Keep making small improvements', 'Activate your king in the endgame', 'Put rooks behind passed pawns'],
+            unique: 'You win by outlasting people: small edges, no risk, and the pressure never stops.' } },
         { page: 'Keep playing', text: [
           'Many games are drawn because one player gives up on an "equal" position. Keep making small improvements: a better square for a piece, a pawn moved to gain space, the king one step closer.',
           'Opponents tire and make mistakes. Small edges add up.'] },
-        { page: 'The king is a fighter', fen: '8/pp3kpp/8/8/8/1P3P2/P5PP/6K1 w - - 0 1', arrows: [['g1', 'f2', 'green'], ['f2', 'e3', 'green']],
-          text: ['With the queens off, march the king to the center. It defends your pawns, attacks theirs, and supports your passed pawns.'] },
-        { page: 'Rooks behind passed pawns', fen: '1r4k1/5ppp/8/8/P7/8/5PPP/2R3K1 w - - 0 1', arrows: [['c1', 'a1', 'green']],
-          text: ['Put your rook <b>behind</b> your passed pawn. The further the pawn advances, the more squares the rook controls. A rook in front of its own pawn just gets in the way.'] },
+        { page: 'The king is a fighter', fen: '8/pp3kpp/8/8/8/1P3P2/P5PP/6K1 w - - 0 1',
+          frames: [
+            { marks: { g1: 'bad', f7: 'bad' }, text: 'Equal material, queens gone. Both kings are still far from the action.' },
+            { moves: 'Kf2 Ke6 Ke3 Kd5 Kd3', arrows: [['d3', 'c4', 'green'], ['d3', 'e4', 'green']], tags: { d3: ['holds', 'good'], d5: ['wants in', 'bad'] },
+              text: 'Both kings race to the center. White\'s king on d3 stops Black\'s king from entering on c4 or e4.' },
+          ],
+          why: 'In the endgame the king is worth about as much as a minor piece in fighting strength. A passive king is like playing a piece down.',
+          look: 'When the queens come off, bring your king forward first, before your opponent does.' },
+        { page: 'Rooks behind passed pawns', fen: '1r4k1/5ppp/8/8/P7/8/5PPP/2R3K1 w - - 0 1',
+          frames: [
+            { arrows: [['c1', 'a1', 'green']], tags: { a4: ['passed', 'good'] }, text: 'White\'s a-pawn is passed. Where does the rook belong? <b>Behind it</b>, on a1.' },
+            { moves: 'Ra1 Kf8 a5 Ke7 a6 Kd7', arrows: [['a1', 'a6', 'green']], marks: { a6: 'good' }, tags: { a6: ['guarded', 'good'] },
+              text: 'Every pawn step gives the rook more squares, and the pawn is always protected. Black\'s rook and king have to stay busy stopping it.' },
+          ],
+          why: 'A rook behind a passed pawn gets stronger as the pawn advances. A rook in front of its own pawn gets in the way and loses squares with every step.',
+          look: 'Passed pawn on the board? Rooks go behind it, yours or theirs.' },
         { ex: 'find', fen: '8/pp3kpp/8/8/8/1P3P2/P5PP/6K1 w - - 0 1', good: ['Kf2'], prompt: 'Queens are gone. Start the squeeze.',
-          hint: 'Which piece has the most to gain from moving?', why: 'Kf2 and then Ke3 brings the king to the center, where it supports your pawns and attacks Black\'s.' },
+          hint: 'Which piece has the most to gain from moving?', why: 'Kf2 and then Ke3 bring the king to the center, where it supports your pawns and attacks Black\'s.' },
         { ex: 'find', fen: '1r4k1/5ppp/8/8/P7/8/5PPP/2R3K1 w - - 0 1', good: ['Ra1'], prompt: 'Where does your rook belong?',
           hint: 'Think about where the rook will be strongest as the pawn runs.', why: 'Ra1 puts the rook behind the passed pawn. Every pawn step now gives the rook more room.' },
         { ex: 'find', fen: '6k1/pp3ppp/8/8/4P3/1P6/P4PPP/6K1 w - - 0 1', good: ['Kf1'], prompt: 'A pawn up. Make the most of it.',
-          hint: 'Your king is still on its back rank.', why: 'Kf1–e2–d3: the active king is the extra piece in pawn endgames.' },
+          hint: 'Your king is still on its back rank.', why: 'Kf1, Ke2, Kd3: the active king is the extra piece in pawn endgames.' },
       ],
       practice: [['Play a bot', 'bot'], ['Lessons: endgames', 'lessons']],
     },
@@ -228,15 +336,31 @@
       title: 'The best player of the 1850s', styles: ['attack', 'openings'],
       tagline: 'Fast development, open lines and attacks that come from good opening play.',
       steps: [
-        { page: 'Who was Paul Morphy?', text: [
-          'The American genius beat the best players of the 1850s, then retired from chess. His games are still the best lessons on <b>development</b>: get your pieces out fast, open the position, and attack before the opponent is ready.',
-          'This course is for you if you are <b>newer to chess</b> or want to win more games quickly out of the opening.'] },
-        { page: 'Develop fast', text: [
-          'Each move in the opening should bring a new piece into play. Moving the same piece twice, or grabbing pawns, gives your opponent free moves.',
-          'Count the pieces that are developed on each side. If you have more, you are allowed to attack.'] },
-        { page: 'Open lines when you are ahead', text: [
-          'A lead in development only matters if your pieces can reach the enemy. <b>Open files and diagonals</b> towards the king, even at the cost of a pawn or a piece.',
-          'The famous "Opera Game" (Paris, 1858) shows this perfectly. The next three exercises come from it.'] },
+        { page: 'Who was Paul Morphy?', intro: true, text: [
+          'The American genius beat the best players of the 1850s, then retired from chess. His games are still the best lessons on <b>development</b>: get your pieces out fast, open the position, and attack before the opponent is ready.'],
+          glance: { for: 'Newer players, and anyone who wants to win more games straight out of the opening.',
+            do: ['Bring out a new piece with each opening move', 'Castle early', 'Open lines when you are ahead in development'],
+            unique: 'The most beginner-friendly style: simple rules that win games quickly against opponents who ignore them.' } },
+        { page: 'Develop fast', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+          frames: [
+            { moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6', marks: { f3: 'good', c4: 'good' }, tags: { f3: ['1', 'good'], c4: ['2', 'good'] },
+              text: 'Each move brings out a <b>new</b> piece: knight, then bishop. Count them: two pieces out after three moves.' },
+            { moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 O-O', marks: { g1: 'good', f1: 'good' }, arrows: [['f1', 'e1', 'green']], tags: { g1: ['safe', 'good'] },
+              text: '<b>O-O</b>: the king is safe and the rook is ready to come to the center. Four moves, and White is ready for anything.' },
+            { moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 O-O', marks: { b8: 'bad', c8: 'bad', f8: 'bad', d8: 'bad' }, tags: { e8: ['uncastled', 'bad'] },
+              text: 'Compare: if Black now wastes moves (grabbing pawns, moving the same piece twice), the pieces on b8, c8, d8 and f8 stay home, and Black\'s king stays in the center.' },
+          ],
+          why: 'Each move in the opening is a free move for one piece. If you develop three pieces while your opponent develops one, you are effectively playing with extra pieces.',
+          look: 'Count developed pieces on both sides. More than your opponent? You are allowed to attack.' },
+        { page: 'Open lines when you are ahead', fen: 'rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R w KQkq b6 0 10',
+          frames: [
+            { marks: { c4: 'good', b3: 'good', c3: 'good', g5: 'good', b8: 'bad', f8: 'bad', h8: 'bad', a8: 'bad' },
+              text: 'The famous <b>Opera Game</b> (Paris, 1858), move 10. Green: White\'s active pieces. Red: Black pieces still at home. Black\'s king is still in the middle.' },
+            { arrows: [['c4', 'e8', 'red']], tags: { e8: ['target', 'bad'] },
+              text: 'A lead in development only matters if your pieces can <b>reach</b> the enemy king. White wants to open the a4–e8 diagonal and the d-file. How? That is your exercise below.' },
+          ],
+          why: 'A lead in development is temporary: give the opponent a few quiet moves and it is gone. Opening lines, even at the cost of a pawn or a piece, turns it into a real attack.',
+          look: 'Ahead in development and their king is in the center? Look for moves that open files or diagonals towards it.' },
         { ex: 'find', fen: 'rn1qkb1r/ppp2ppp/5n2/4p3/2B1P3/5Q2/PPP2PPP/RNB1K2R w KQkq - 2 7', good: ['Qb3'], prompt: 'The Opera Game, move 7. Morphy played a queen move with two threats. Find it.',
           hint: 'Look at f7 and b7.', why: 'Qb3 attacks f7 (with the bishop) and b7 at the same time. Black has to give up something.' },
         { ex: 'find', fen: 'rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R w KQkq b6 0 10', good: ['Nxb5'], prompt: 'Move 10. Black is behind in development. Open the lines!',
@@ -383,11 +507,11 @@
   function feedback(ok, html) { V.fb.className = 'vz-feedback ' + (ok == null ? '' : ok ? 'good' : 'bad'); V.fb.innerHTML = html; }
   function navRow(nextLabel, onNext, primary) {
     const g = h('div', { class: 'btn-grid' }); g.style.gridTemplateColumns = '1fr 1fr';
-    g.append(VGUI.button('Back', () => { if (V.k > 0) { V.k--; step(); } }), VGUI.button(nextLabel || 'Next', onNext || advance, primary === false ? '' : 'primary'));
+    g.append(VGUI.button('Back', () => { if (V.k > 0) { V.k--; enterPrev(); } }), VGUI.button(nextLabel || 'Next', onNext || advance, primary === false ? '' : 'primary'));
     ctx.panel.append(g);
     return g;
   }
-  function advance() { V.k++; step(); }
+  function advance() { V.k++; V.frame = 0; V.dir = 1; step(); }
   function record(ok) { if (V.results[V.k] == null) { V.results[V.k] = ok; if (ok) V.ok++; } }
 
   function step() {
@@ -398,14 +522,66 @@
     ({ find: findEx, classify: classifyEx, puzzle: puzzleEx, prophy: prophyEx, book: bookEx })[s.ex](s);
   }
 
-  // ---- a principle page
-  function page(s) {
-    const pos = s.fen ? new C.Position(s.fen) : new C.Position();
-    show(pos, { flipped: pos.turn === C.BLACK && !!s.fen, arrows: arr(s.arrows), marks: mk(s.marks) });
-    const p = panelTop();
-    p.append(h('div', { class: 'ln-text v-inset', html: `<h3>${s.page}</h3>` + s.text.map(t => `<p>${t}</p>`).join('') }));
-    navRow('Next', advance);
+  // ---- a principle page: intro card, plain text, or a step-by-step board walkthrough
+  const LEGEND = { green: 'plan / good idea', red: 'threat or target', blue: 'line opened', orange: 'pressure' };
+  function framePos(s, f) {
+    const pos = new C.Position(s.fen);
+    let last = 0;
+    for (const san of ((f && f.moves) || '').split(/\s+/).filter(Boolean)) {
+      const l = pos.legalMoves(); const m = l.find(x => strip(pos.san(x, l)) === strip(san));
+      if (!m) break;
+      pos.make(m); last = m;
+    }
+    return { pos, last };
   }
+  function addTags(tags) {
+    Object.entries(tags || {}).forEach(([sq, [text, kind]]) => {
+      const cell = ctx.bv.sqEls[ctx.bv.disp(sqIdx(sq))];
+      if (cell) cell.append(h('div', { class: 'vz-label gm-tag ' + (kind || 'info') }, text));
+    });
+  }
+  function page(s) {
+    const p = panelTop();
+    if (!s.frames) {
+      show(new C.Position(), {});
+      p.append(h('div', { class: 'ln-text v-inset', html: `<h3>${s.page}</h3>` + s.text.map(t => `<p>${t}</p>`).join('') }));
+      if (s.glance) {
+        const g = s.glance;
+        p.append(h('div', { class: 'gm-glance' },
+          h('div', { class: 'gm-gl v-inset' }, h('div', { class: 'gm-gl-h' }, 'Who it is for'), h('p', {}, g.for)),
+          h('div', { class: 'gm-gl v-inset' }, h('div', { class: 'gm-gl-h' }, 'What you will do'), h('ul', {}, ...g.do.map(x => h('li', {}, x)))),
+          h('div', { class: 'gm-gl v-inset accent' }, h('div', { class: 'gm-gl-h' }, 'What makes it different'), h('p', {}, g.unique))));
+      }
+      return navRow('Next', advance);
+    }
+    const n = s.frames.length;
+    if (V.frame == null || V.frame >= n) V.frame = 0;
+    const fi = V.frame, f = s.frames[fi];
+    const { pos, last } = framePos(s, f);
+    const prev = fi > 0 ? framePos(s, s.frames[fi - 1]).pos.fen() : null;
+    const moved = last && V.dir > 0 && prev !== pos.fen();
+    const flip = new C.Position(s.fen).turn === C.BLACK;
+    show(pos, { flipped: flip, arrows: arr(f.arrows), marks: mk(f.marks), lastMove: last ? [C.mFrom(last), C.mTo(last)] : null, animate: moved ? [C.mFrom(last), C.mTo(last)] : null });
+    addTags(f.tags);
+    p.append(h('div', { class: 'gm-ph' }, h('h3', {}, s.page), n > 1 ? h('span', { class: 'gm-fcount' }, `${fi + 1} / ${n}`) : null));
+    if (n > 1) p.append(h('div', { class: 'gm-fdots' }, ...s.frames.map((x, k) => h('i', { class: k < fi ? 'seen' : k === fi ? 'cur' : '' }))));
+    p.append(h('div', { class: 'ln-text v-inset gm-frame', html: `<p>${f.text}</p>` }));
+    const cols = [...new Set((f.arrows || []).map(a => a[2] || 'green'))];
+    if (cols.length) p.append(h('div', { class: 'gm-legend' }, ...cols.map(c => h('span', {}, h('i', { class: 'gm-sw ' + c }), LEGEND[c] || ''))));
+    if (fi === n - 1) {
+      if (s.why) p.append(h('div', { class: 'gm-callout why' }, h('b', {}, 'Why it works'), h('div', { html: s.why })));
+      if (s.look) p.append(h('div', { class: 'gm-callout look' }, h('b', {}, 'What to look for'), h('div', { html: s.look })));
+    }
+    const g = h('div', { class: 'btn-grid' }); g.style.gridTemplateColumns = '1fr 1fr';
+    g.append(VGUI.button('Back', () => { V.dir = -1; if (fi > 0) { V.frame--; step(); } else if (V.k > 0) { V.k--; V.frame = 1e9; enterPrev(); } }),
+      VGUI.button(fi < n - 1 ? (s.frames[fi + 1].moves && s.frames[fi + 1].moves !== f.moves ? 'Play the move ▸' : 'Next ▸') : 'Next', () => {
+        V.dir = 1;
+        if (fi < n - 1) { V.frame++; step(); } else advance();
+      }, 'primary'));
+    p.append(g);
+  }
+  // going back into a walkthrough starts at its last frame
+  function enterPrev() { const s = V.m.steps[V.k]; V.frame = s && s.frames ? s.frames.length - 1 : 0; V.dir = -1; step(); }
 
   // ---- shared: judge a move in a position (good list first, then the engine)
   function judge(pos, m, good, tol, cb) {
@@ -634,5 +810,5 @@
   function onMove(m) { if (V && V.onMove) V.onMove(m); }
 
   window.Masters = { MASTERS, renderHub, start: (id, c) => start(id, c), stop, onMove, active: () => !!V,
-    debug: () => (V ? { id: V.m.id, k: V.k, ok: V.ok, step: V.m.steps[V.k] && (V.m.steps[V.k].ex || 'page'), move: !!V.onMove, fen: ctx.bv.pos && ctx.bv.pos.fen ? ctx.bv.pos.fen() : null } : null) };
+    debug: () => (V ? { id: V.m.id, k: V.k, frame: V.frame, ok: V.ok, step: V.m.steps[V.k] && (V.m.steps[V.k].ex || 'page'), move: !!V.onMove, fen: ctx.bv.pos && ctx.bv.pos.fen ? ctx.bv.pos.fen() : null } : null) };
 })();

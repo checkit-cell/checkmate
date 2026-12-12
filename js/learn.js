@@ -163,6 +163,7 @@
   // =====================================================================
   function showView() {
     mount();
+    $('lnBoard').querySelectorAll('.vz-label').forEach(x => x.remove());
     $('learnHub').classList.add('hidden');
     $('lessonView').classList.remove('hidden');
   }
@@ -187,6 +188,9 @@
     const marks = {};
     Object.entries(s.marks || {}).forEach(([k, v]) => { marks[sq(k)] = v; });
     bv.marks(marks);
+    // small tags on squares (piece values, "trapped", ...)
+    $('lnBoard').querySelectorAll('.vz-label').forEach(x => x.remove());
+    Object.entries(s.tags || {}).forEach(([k, [t, kind]]) => { const cell = bv.sqEls[bv.disp(sq(k))]; if (cell) cell.append(h('div', { class: 'vz-label gm-tag ' + (kind || 'info') }, t)); });
     renderLessonPanel();
   }
 
