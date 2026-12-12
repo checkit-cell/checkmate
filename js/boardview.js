@@ -38,25 +38,30 @@
       this.sel = -1; this.targets = []; this.userArrows = []; this.userMarks.clear();
       this.hidePromo();
       this.render();
-      if (o.animate) this.animate(o.animate[0], o.animate[1]);
+      if (o.animate) this.animate(o.animate[0], o.animate[1], o.animMs);
     }
     arrows(list) { this._arrows = list || []; this.renderArrows(); }
-    marks(m) { this._marks = m || {}; this.render(); }
+    marks(m) { this._marks = m || {}; if (this.pos) this.renderClasses(); }
+    sqClass(i) {
+      const s = this.sqAt(i), r = s >> 3, f = s & 7;
+      const checkSq = this.pos.inCheck() ? this.pos.kingSq[this.pos.turn] : -1;
+      let cls = 'sq ' + (((r + f) & 1) ? 'dark' : 'light');
+      if (this.lastMove && (this.lastMove[0] === s || this.lastMove[1] === s)) cls += ' hl';
+      if (this.sel === s) cls += ' sel';
+      if (this._marks[s]) cls += ' m-' + this._marks[s];
+      if (this.userMarks.has(s)) cls += ' mark';
+      if (s === checkSq) cls += ' check';
+      return cls;
+    }
+    renderClasses() { for (let i = 0; i < 64; i++) this.sqEls[i].className = this.sqClass(i); }
 
     render() {
       this.board.dataset.me = this.pos && this.canMove() ? (this.interactive ? 'b' : 'w') : '';
       if (!this.pos) return;
       const pos = this.pos, C = this.C;
-      const checkSq = pos.inCheck() ? pos.kingSq[pos.turn] : -1;
       for (let i = 0; i < 64; i++) {
         const s = this.sqAt(i), el = this.sqEls[i], r = s >> 3, f = s & 7;
-        let cls = 'sq ' + (((r + f) & 1) ? 'dark' : 'light');
-        if (this.lastMove && (this.lastMove[0] === s || this.lastMove[1] === s)) cls += ' hl';
-        if (this.sel === s) cls += ' sel';
-        if (this._marks[s]) cls += ' m-' + this._marks[s];
-        if (this.userMarks.has(s)) cls += ' mark';
-        if (s === checkSq) cls += ' check';
-        el.className = cls;
+        el.className = this.sqClass(i);
         let h = '';
         if (i % 8 === 0) h += `<span class="coord rank">${8 - r}</span>`;
         if (i >= 56) h += `<span class="coord file">${'abcdefgh'[f]}</span>`;
@@ -82,7 +87,7 @@
       return 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z';
     }
 
-    animate(from, to) {
+    animate(from, to, ms) {
       const a = this.sqEls[this.disp(from)], b = this.sqEls[this.disp(to)];
       const el = b.querySelector('.piece');
       if (!el) return;
@@ -91,7 +96,7 @@
       el.style.transform = `translate(${ra.left - rb.left}px, ${ra.top - rb.top}px)`;
       el.style.zIndex = 6;
       el.getBoundingClientRect();
-      el.style.transition = 'transform 200ms ease-out';
+      el.style.transition = `transform ${ms || 200}ms ${ms > 250 ? 'ease-in-out' : 'ease-out'}`;
       el.style.transform = '';
     }
 

@@ -489,7 +489,7 @@
   function show(pos, o) {
     o = o || {};
     clearLabels();
-    ctx.bv.set(pos, { flipped: !!o.flipped, interactive: o.interactive == null ? null : o.interactive, lastMove: o.lastMove || null, animate: o.animate || null });
+    ctx.bv.set(pos, { flipped: !!o.flipped, interactive: o.interactive == null ? null : o.interactive, lastMove: o.lastMove || null, animate: o.animate || null, animMs: 480 });
     ctx.bv.arrows(o.arrows || []);
     ctx.bv.marks(o.marks || {});
   }
@@ -579,7 +579,7 @@
         if (!m) { V.anim = null; return annotate(); }
         pos.make(m); i++;
         show(pos, { flipped: flip, lastMove: [C.mFrom(m), C.mTo(m)], animate: [C.mFrom(m), C.mTo(m)] });
-        setTimeout(nextMove, i >= cur.length ? 450 : 750);
+        setTimeout(nextMove, i >= cur.length ? 650 : 950);
       };
       setTimeout(nextMove, 300);
     };

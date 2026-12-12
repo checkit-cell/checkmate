@@ -159,7 +159,7 @@
   function quit() { stop(); if (ctx) ctx.back(); }
   function show(pos, o) {
     o = o || {};
-    ctx.bv.set(pos, { flipped: !!o.flipped, interactive: o.interactive == null ? null : o.interactive, lastMove: o.lastMove || null, animate: o.animate || null });
+    ctx.bv.set(pos, { flipped: !!o.flipped, interactive: o.interactive == null ? null : o.interactive, lastMove: o.lastMove || null, animate: o.animate || null, animMs: 480 });
     ctx.bv.arrows(o.arrows || []);
     ctx.bv.marks(o.marks || {});
   }
@@ -278,7 +278,7 @@
       if (!m) return annotate(last);
       pos.make(m); last = m;
       show(pos, { lastMove: [C.mFrom(m), C.mTo(m)], animate: [C.mFrom(m), C.mTo(m)] });
-      setTimeout(step, i >= list.length ? 400 : 600);
+      setTimeout(step, i >= list.length ? 600 : 850);
     };
     if (list.length) setTimeout(step, 250); else annotate(0);
     const p = panelTop(null);

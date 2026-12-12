@@ -472,11 +472,11 @@
     const p = panelTop('Watch...', `${info.color === 'w' ? 'White' : 'Black'} to move. Name the move you see.`);
     const replay = () => {
       ctx.bv.set(pos, { flipped, interactive: null });
-      V.timer = setTimeout(() => ctx.bv.set(after, { lastMove: [C.mFrom(info.m), C.mTo(info.m)], animate: [C.mFrom(info.m), C.mTo(info.m)], flipped, interactive: null }), 450);
+      V.timer = setTimeout(() => ctx.bv.set(after, { lastMove: [C.mFrom(info.m), C.mTo(info.m)], animate: [C.mFrom(info.m), C.mTo(info.m)], animMs: 420, flipped, interactive: null }), 450);
     };
     V.locked = true;
     V.timer = setTimeout(() => {
-      ctx.bv.set(after, { lastMove: [C.mFrom(info.m), C.mTo(info.m)], animate: [C.mFrom(info.m), C.mTo(info.m)], flipped, interactive: null });
+      ctx.bv.set(after, { lastMove: [C.mFrom(info.m), C.mTo(info.m)], animate: [C.mFrom(info.m), C.mTo(info.m)], animMs: 420, flipped, interactive: null });
       V.locked = false;
       p.querySelector('.vz-big').textContent = 'Which move was that?';
       V.t0 = now();

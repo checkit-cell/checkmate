@@ -265,7 +265,7 @@
       if (k >= s.play.length) { L.playing = false; L.solved = true; renderLessonPanel('Done. Press Next to continue.', 'good'); return; }
       const m = L.pos.uciToMove(s.play[k++]);
       L.pos.make(m);
-      bv.set(L.pos, { lastMove: [C.mFrom(m), C.mTo(m)], interactive: null, animate: [C.mFrom(m), C.mTo(m)] });
+      bv.set(L.pos, { lastMove: [C.mFrom(m), C.mTo(m)], interactive: null, animate: [C.mFrom(m), C.mTo(m)], animMs: 420 });
       setTimeout(step, 750);
     };
     setTimeout(step, 300);
@@ -298,7 +298,7 @@
         const r = L.pos.uciToMove(t.seq[L.seq + 1]);
         L.pos.make(r);
         L.seq += 2;
-        bv.set(L.pos, { lastMove: [C.mFrom(r), C.mTo(r)], interactive: L.pos.turn, animate: [C.mFrom(r), C.mTo(r)] });
+        bv.set(L.pos, { lastMove: [C.mFrom(r), C.mTo(r)], interactive: L.pos.turn, animate: [C.mFrom(r), C.mTo(r)], animMs: 420 });
         bv.marks({});
       }, 500);
       return;
@@ -411,7 +411,7 @@
       setTimeout(() => {
         const m = O.pos.uciToMove(O.line.uci[O.ply]);
         O.pos.make(m); O.ply++;
-        bv.set(O.pos, { flipped: O.side === C.BLACK, interactive: O.side, lastMove: [C.mFrom(m), C.mTo(m)], animate: [C.mFrom(m), C.mTo(m)] });
+        bv.set(O.pos, { flipped: O.side === C.BLACK, interactive: O.side, lastMove: [C.mFrom(m), C.mTo(m)], animate: [C.mFrom(m), C.mTo(m)], animMs: 420 });
         renderOpeningPanel();
         if (O.ply >= O.line.uci.length) practiceDone();
       }, 500);
@@ -543,12 +543,12 @@
     return i % 2 === 0 ? `${n}.${san}` : `${n}...${san}`;
   }
 
-  function showCourse(animate) {
+  function showCourse(animate, ms) {
     const c = K.c;
     const last = K.pos.stack.length ? K.pos.stack[K.pos.stack.length - 1].m : 0;
     const myTurn = K.ply < c.uci.length && K.pos.turn === K.side;
     bv.set(K.pos, { flipped: K.side === C.BLACK, interactive: myTurn && K.phase !== 'done' ? K.side : null,
-      lastMove: last ? [C.mFrom(last), C.mTo(last)] : null, animate: animate && last ? [C.mFrom(last), C.mTo(last)] : null });
+      lastMove: last ? [C.mFrom(last), C.mTo(last)] : null, animate: animate && last ? [C.mFrom(last), C.mTo(last)] : null, animMs: ms });
     bv.marks({});
     if (myTurn && K.phase === 'learn') {
       const m = K.pos.uciToMove(c.uci[K.ply]);
@@ -632,7 +632,7 @@
       K.pos.make(m);
       K.lastNote = K.ply;
       K.ply++;
-      showCourse(true);
+      showCourse(true, 420);
       if (K.ply >= c.uci.length) setTimeout(() => { if (K === token) courseDone(); }, 600);
     }, K.ply === 0 ? 700 : 650);
   }
