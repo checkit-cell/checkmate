@@ -182,3 +182,9 @@ NEW IN v1.1 — BOARD VISION AND BLINDFOLD
   the bot's moves are read aloud, type/say/tap your moves, hold Peek to look.
 - Also in v1.1: new home screen, one-page bot setup, faster rendering (pre-drawn
   background), better touch controls on phones.
+
+NEW IN v1.2 — PIECE STYLES AND SITE THEMES
+- Options > Pieces: Piece style (Classic, Rounded, Modern) plus a Finish (Frost,
+  Steel, Ivory & Ebony, Copper, Gold & Onyx, Cobalt, Flat). Any style works with
+  any finish, including in variants.
+- Options > Interface > Theme: Dark, Light, Midnight, Coffee, High contrast.

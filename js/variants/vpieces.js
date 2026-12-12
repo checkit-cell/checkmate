@@ -149,8 +149,9 @@
   let appliedSet = null;
   function apply(setKey) {
     setKey = setKey || 'steel';
-    if (appliedSet === setKey) return;
-    appliedSet = setKey;
+    const key = setKey + '/' + (global.Pieces && Pieces.shape ? Pieces.shape() : '');
+    if (appliedSet === key) return;
+    appliedSet = key;
     const set = (global.Pieces && Pieces.SETS[setKey]) || Pieces.SETS.steel;
     let css = '';
     for (const art of Object.keys(SHAPES)) for (const side of ['w', 'b']) css += `.vpc-${side}-${art}{background-image:url("${uri(svg(art, side, set))}")}\n`;

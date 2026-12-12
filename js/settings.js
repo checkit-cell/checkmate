@@ -25,6 +25,7 @@
     sand: { name: 'Sand', light: '#ece0c4', dark: '#b9a47c', lc: '#9c875f', dc: '#f4ead4' },
   };
 
+  const THEMES = { dark: 'Dark', light: 'Light', midnight: 'Midnight', coffee: 'Coffee', contrast: 'High contrast' };
   const ACCENTS = {
     amber: { name: 'Amber', c: '#ffa21a' },
     sky: { name: 'Sky blue', c: '#4fb8ff' },
@@ -35,7 +36,7 @@
   };
 
   const DEFAULTS = {
-    board: 'slate', pieces: 'frost', accent: 'amber', glass: true, backdrop: 'still',
+    board: 'slate', pieces: 'frost', pieceShape: 'classic', theme: 'dark', accent: 'amber', glass: true, backdrop: 'still',
     coords: true, highlightLast: true, animation: 'normal', pieceShadow: true,
     autoQueen: false, confirmResign: true, showLegal: true, whiteBottom: false, castling: 'normal', botSpeed: 'natural', realisticTime: false,
     showRatings: true, showMaterial: true, timestamps: true, classify: true, postGame: true,
@@ -60,7 +61,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* no storage */ } }
 
   const Settings = {
-    BOARDS, ACCENTS, DEFAULTS,
+    BOARDS, ACCENTS, DEFAULTS, THEMES,
     get: k => values[k],
     set(k, v) {
       if (values[k] === v) return;
@@ -89,11 +90,13 @@
     root.setProperty('--accent', (ACCENTS[v.accent] || ACCENTS.amber).c);
     document.body.classList.toggle('solid', !v.glass);
     document.body.dataset.backdrop = v.backdrop;
+    document.body.dataset.theme = THEMES[v.theme] ? v.theme : 'dark';
     document.body.classList.toggle('no-coords', !v.coords);
     document.body.classList.toggle('no-shadow', !v.pieceShadow);
     document.body.classList.toggle('hide-ratings', !v.showRatings);
     document.body.classList.toggle('hide-material', !v.showMaterial);
-    Pieces.applySet(v.pieces);
+    Pieces.applySet(v.pieces, v.pieceShape);
+    if (window.VPieces) VPieces.apply(v.pieces);
   }
 
   // ---------- Options window ----------
@@ -110,7 +113,7 @@
       layout.forEach((p, i) => {
         const light = ((Math.floor(i / 4) + i % 4) % 2) === 0;
         const sq = h('div', { style: { background: light ? b.light : b.dark } });
-        if (p) sq.append(h('img', { src: Pieces.pieceURI(draft.pieces, p[0], p[1]), alt: '' }));
+        if (p) sq.append(h('img', { src: Pieces.pieceURI(draft.pieces, p[0], p[1], draft.pieceShape), alt: '' }));
         grid.append(sq);
       });
       return grid;
@@ -132,11 +135,15 @@
       } },
       { id: 'pieces', label: 'Pieces', render: body => {
         const list = VGUI.listPanel(
-          [{ label: '', width: '62px', render: r => `<img class="mini" src="${Pieces.pieceURI(r.k, 'w', 'N')}"><img class="mini" src="${Pieces.pieceURI(r.k, 'b', 'N')}">` }, { label: 'Piece set', key: 'name' }],
+          [{ label: '', width: '62px', render: r => `<img class="mini" src="${Pieces.pieceURI(r.k, 'w', 'Q', draft.pieceShape)}"><img class="mini" src="${Pieces.pieceURI(r.k, 'b', 'Q', draft.pieceShape)}">` }, { label: 'Finish', key: 'name' }],
           Object.entries(Pieces.SETS).map(([k, s]) => ({ k, name: s.name })),
           Object.keys(Pieces.SETS).indexOf(draft.pieces),
           r => { D('pieces', r.k); win.refresh(); }, { cls: 'short' });
-        body.append(h('div', { class: 'opt-split' }, list, preview()));
+        // piece style: the shapes, independent of the finish above
+        const styles = h('div', { class: 'opt-styles' }, ...Object.entries(Pieces.SHAPE_NAMES).map(([k, n]) =>
+          h('button', { class: 'v-btn opt-style' + (draft.pieceShape === k ? ' on' : ''), onclick: () => { VGUI.UI.click(); D('pieceShape', k); win.refresh(); } },
+            h('span', { class: 'opt-style-pcs' }, ...['K', 'Q', 'B'].map(t => h('img', { src: Pieces.pieceURI(draft.pieces, 'w', t, k), alt: '' }))), h('b', {}, n))));
+        body.append(VGUI.row('Piece style', styles), h('div', { class: 'opt-split' }, list, preview()));
       } },
       { id: 'gameplay', label: 'Gameplay', render: body => {
         body.append(
@@ -150,6 +157,7 @@
       } },
       { id: 'interface', label: 'Interface', render: body => {
         body.append(
+          VGUI.row('Theme', VGUI.select(Object.entries(THEMES), draft.theme, v => { D('theme', v); applyTheme(draft); }), 'Colours for the whole site. The board has its own colours on the Board tab.'),
           VGUI.row('Accent color', VGUI.select(Object.entries(ACCENTS).map(([k, a]) => [k, a.name]), draft.accent, v => { D('accent', v); applyTheme(draft); })),
           VGUI.row('Background', VGUI.select([['still', '3D board'], ['moving', '3D board, slowly moving (uses more battery)'], ['plain', 'Plain (fastest)']], draft.backdrop, v => { D('backdrop', v); applyTheme(draft); })),
           VGUI.checkbox('See-through windows', draft.glass, v => { D('glass', v); applyTheme(draft); }, 'Windows and panels let the background show through.'),
