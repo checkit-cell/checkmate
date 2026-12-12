@@ -1,0 +1,65 @@
+rules_version = '2';
+// Firestore security rules for Checkmate.
+// Paste into Firebase console > Firestore Database > Rules, then press Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ---------------- accounts (Google sign-in only; guests never get a users document)
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'user';
+      allow update: if (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- online games
+    function isPlayer(d) {
+      return (d.white != null && d.white.uid == request.auth.uid) || (d.black != null && d.black.uid == request.auth.uid);
+    }
+    function sane(d) {
+      return d.moves is list && d.moves.size() <= 1200 && d.code is string && d.code.size() <= 8;
+    }
+    function samePlayers(a, b) {
+      return a.white == b.white && a.black == b.black;
+    }
+    function sameRules(a, b) {
+      return a.code == b.code && a.tc == b.tc && a.base == b.base && a.inc == b.inc;
+    }
+
+    match /games/{code} {
+      // anyone signed in (guests included) can look at a game if they know its code
+      allow read: if signedIn();
+      // you can only create a game you are playing in
+      allow create: if signedIn() && isPlayer(request.resource.data) && request.resource.data.code == code && sane(request.resource.data);
+      allow update: if signedIn() && sane(request.resource.data) && sameRules(resource.data, request.resource.data) && (
+        // players update their own game (moves, clocks, draw offers, results, rematch)
+        (isPlayer(resource.data) && samePlayers(resource.data, request.resource.data))
+        ||
+        // joining a friend's game: fill the empty seat, nothing else about the players changes
+        (resource.data.status == 'waiting' && request.resource.data.status == 'active'
+          && isPlayer(request.resource.data) && !isPlayer(resource.data)
+          && request.resource.data.moves.size() == 0
+          && ((resource.data.white == null && request.resource.data.black == resource.data.black)
+              || (resource.data.black == null && request.resource.data.white == resource.data.white)))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- quick-match queue
+    match /seeks/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      // the owner refreshes or removes their seek; another player may only claim it once (set gameId)
+      allow update: if signedIn() && (
+        (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid)
+        || (resource.data.gameId == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gameId']))
+      );
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+  }
+}
