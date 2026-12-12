@@ -336,6 +336,9 @@
       h('div', { class: 'crumb' }, h('button', { class: 'link', onclick: () => { VGUI.UI.click(); hubTab = 'openings'; showHub(); } }, '‹ Opening library'), ` / ${l.group}`),
       h('div', { class: 'ln-title' }, l.name),
       h('div', { class: 'chips' }, h('span', { class: 'chip' }, 'ECO ' + l.eco), l.gambit ? h('span', { class: 'chip' }, 'Gambit') : null));
+    const crs = window.Courses && Courses.forOpening(l.name), prof = crs && window.OpeningProfiles && OpeningProfiles[crs.id];
+    if (prof) panel.append(h('div', { class: 'gm-callout why lib-why' }, h('b', {}, 'Why play it'), h('div', {}, prof.why),
+      h('div', { class: 'cc-styles' }, ...styleChips(crs))));
     const sans = sanLine(l.uci);
     const moves = h('div', { class: 'op-moves v-inset' });
     sans.forEach((s, i) => moves.append(h('span', { class: 'op-mv' + (i === O.ply - 1 ? ' cur' : '') + (O.practice && i >= O.ply ? ' hidden-mv' : ''), onclick: () => { if (!O.practice) { O.ply = i + 1; showOpeningPly(); } } }, s)));
@@ -447,6 +450,7 @@
         st ? h('span', { class: 'chip done' }, st === 'mastered' ? '★ Mastered' : '✓ Learned') : null),
       h('div', { class: 'cc-name' }, c.name),
       h('div', { class: 'cc-sum' }, c.summary),
+      h('div', { class: 'cc-styles' }, ...styleChips(c)),
       h('div', { class: 'cc-meta' }, `${c.level} · ${Math.ceil(c.uci.length / 2)} moves`));
   }
 
@@ -462,12 +466,56 @@
   }
 
   function openCourse(c, phase) {
+    if (!phase && window.OpeningProfiles && OpeningProfiles[c.id]) return openOverview(c, 0);
     mode = 'course';
     K = { c, ply: 0, side: c.side === 'w' ? C.WHITE : C.BLACK, phase: phase || 'learn', fails: 0, mistakes: 0, lastNote: null, wrong: null };
     showView();
     K.pos = new C.Position();
     showCourse();
     courseAuto();
+  }
+
+  // ---------------- "About this opening": why it is played, what it sets up, play style, risk
+  const ARROW_LEGEND = { green: 'plan / good idea', red: 'threat or target', blue: 'line opened', orange: 'pressure' };
+  const RISK = ['', 'Low', 'Medium', 'High', 'Very high'];
+  function styleChips(c) { const p = window.OpeningProfiles && OpeningProfiles[c.id]; return p ? p.style.map(x => h('span', { class: 'chip style' }, x)) : []; }
+  function openOverview(c, fi) {
+    mode = 'overview';
+    showView();
+    const pr = OpeningProfiles[c.id], f = pr.frames[fi] || pr.frames[0];
+    const ply = f.ply == null ? c.uci.length : f.ply;
+    const pos = new C.Position();
+    for (let i = 0; i < ply; i++) pos.make(pos.uciToMove(c.uci[i]));
+    const last = ply ? pos.stack[pos.stack.length - 1].m : 0;
+    bv.set(pos, { flipped: c.side === 'b', interactive: null, lastMove: last ? [C.mFrom(last), C.mTo(last)] : null });
+    bv.arrows((f.arrows || []).map(a => [sq(a[0]), sq(a[1]), a[2] || 'green']));
+    const mk = {}; Object.entries(f.marks || {}).forEach(([k, v]) => { mk[sq(k)] = v; }); bv.marks(mk);
+    $('lnBoard').querySelectorAll('.vz-label').forEach(x => x.remove());
+    Object.entries(f.tags || {}).forEach(([k, [t, kind]]) => { const cell = bv.sqEls[bv.disp(sq(k))]; if (cell) cell.append(h('div', { class: 'vz-label gm-tag ' + (kind || 'info') }, t)); });
+    const panel = $('lnPanel');
+    panel.innerHTML = '';
+    panel.append(
+      h('div', { class: 'crumb' }, h('button', { class: 'link', onclick: () => { VGUI.UI.click(); hubTab = 'courses'; showHub(); } }, '‹ Opening courses'), ` / ${c.family}`),
+      h('div', { class: 'ln-title' }, c.name),
+      h('div', { class: 'chips' }, h('span', { class: 'chip' }, `As ${sideName(c.side)}`), h('span', { class: 'chip' }, 'ECO ' + c.eco), h('span', { class: 'chip' }, c.level), ...styleChips(c)),
+      h('div', { class: 'gm-ph' }, h('h3', {}, 'About this opening'), pr.frames.length > 1 ? h('span', { class: 'gm-fcount' }, `Picture ${fi + 1} / ${pr.frames.length}`) : null),
+      h('div', { class: 'mono elo ov-line' }, c.san.slice(0, ply).map((x, i) => numbered(i, x)).join(' ')),
+      h('div', { class: 'ln-text v-inset gm-frame', html: `<p>${f.text}</p>` }));
+    const cols = [...new Set((f.arrows || []).map(a => a[2] || 'green'))];
+    if (cols.length) panel.append(h('div', { class: 'gm-legend' }, ...cols.map(k => h('span', {}, h('i', { class: 'gm-sw ' + k }), ARROW_LEGEND[k] || ''))));
+    if (pr.frames.length > 1) {
+      const fr = h('div', { class: 'btn-grid' }); fr.style.gridTemplateColumns = '1fr 1fr';
+      fr.append(VGUI.button('‹ Picture', () => openOverview(c, (fi + pr.frames.length - 1) % pr.frames.length)), VGUI.button('Picture ›', () => openOverview(c, (fi + 1) % pr.frames.length)));
+      panel.append(fr);
+    }
+    panel.append(h('div', { class: 'gm-glance' },
+      h('div', { class: 'gm-gl v-inset accent' }, h('div', { class: 'gm-gl-h' }, 'Why play it'), h('p', {}, pr.why)),
+      h('div', { class: 'gm-gl v-inset' }, h('div', { class: 'gm-gl-h' }, 'What it sets up'), h('ul', {}, ...pr.sets.map(x => h('li', {}, x)))),
+      h('div', { class: 'gm-gl v-inset' }, h('div', { class: 'gm-gl-h' }, 'Who it suits'), h('p', {}, pr.suits),
+        h('div', { class: 'ov-risk' }, h('span', {}, 'Risk'), h('span', { class: 'ov-meter r' + pr.risk }, ...[1, 2, 3, 4].map(i => h('i', { class: i <= pr.risk ? 'on' : '' }))), h('b', {}, RISK[pr.risk])))));
+    const g = h('div', { class: 'btn-grid' }); g.style.gridTemplateColumns = '1fr 1fr';
+    g.append(VGUI.button('Start learning ▸', () => openCourse(c, 'learn'), 'primary'), VGUI.button('Practice from memory', () => openCourse(c, 'practice')));
+    panel.append(g);
   }
 
   function numbered(i, san) {
@@ -520,10 +568,11 @@
     panel.append(h('div', { class: 'status' + (kind === 'good' ? ' good' : kind === 'bad' ? ' check' : ''), id: 'lnStatus' },
       feedback || (K.phase === 'learn' ? 'Play the move shown by the green arrow.' : `Move ${Math.floor(K.ply / 2) + 1}. ${K.mistakes ? K.mistakes + ' mistake' + (K.mistakes > 1 ? 's' : '') + ' so far.' : 'No mistakes so far.'}`)));
     const g = h('div', { class: 'btn-grid' });
-    g.style.gridTemplateColumns = 'repeat(3, 1fr)';
+    g.style.gridTemplateColumns = 'repeat(2, 1fr)';
     g.append(
       K.phase === 'practice' ? VGUI.button('Hint', courseHint) : VGUI.button('Practice', () => openCourse(c, 'practice')),
       VGUI.button('Restart', () => openCourse(c, K.phase)),
+      window.OpeningProfiles && OpeningProfiles[c.id] ? VGUI.button('About this opening', () => openOverview(c, 0)) : null,
       VGUI.button('All courses', () => { hubTab = 'courses'; showHub(); }));
     panel.append(g);
   }
