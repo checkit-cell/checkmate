@@ -21,8 +21,13 @@
       '<path d="M9 64 C10 49 20 41.5 32 41.5 C44 41.5 54 49 55 64 Z" fill="#e9ecef"/></svg>';
   }
 
+  // every drawn portrait gets its own gradient ids: copies sharing an id lose their colours when the
+  // copy that defined it is hidden or removed (e.g. in Game Review)
+  let seq = 0;
+  const uid = (p, o) => p + String(o.id || 'x').replace(/[^\w-]/g, '') + '_' + (++seq).toString(36);
+
   function robot(o, size) {
-    const id = 'r' + (o.id || 'x'), eye = o.eye || '#3fd07a';
+    const id = uid('r', o), eye = o.eye || '#3fd07a';
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs>` +
       `<radialGradient id="bg${id}" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="${shade(o.bg, 0.18)}"/><stop offset="1" stop-color="${shade(o.bg, -0.55)}"/></radialGradient>` +
       `<linearGradient id="m${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4e8"/><stop offset="1" stop-color="#8e979f"/></linearGradient>` +
@@ -52,7 +57,7 @@
     size = size || 64;
     if (!o || o.placeholder) return placeholder(size);
     if (o.robot) return robot(o, size);
-    const id = 'a' + (o.id || 'x');
+    const id = uid('a', o);
     const skin = o.skin || '#e0b48f', hc = o.hairColor || '#3b2a1e', shirt = o.shirt || '#4a5560';
     const skinD = shade(skin, -0.16), skinDD = shade(skin, -0.3), hcL = shade(hc, 0.28), hcD = shade(hc, -0.25);
     const brow = shade(hc, -0.15), h = o.hair;
