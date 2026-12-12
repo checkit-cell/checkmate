@@ -9,7 +9,7 @@
   const saveDone = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* ignore */ } };
   const sq = s => C.sqIndex(s);
 
-  let bv = null, mounted = false, hubTab = 'lessons', group = 'all', query = '';
+  let bv = null, mounted = false, hubTab = 'path', pathReturn = false, group = 'all', query = '';
   let mode = null;       // 'lesson' | 'opening'
   let L = null;          // lesson state
   let O = null;          // opening state
@@ -59,7 +59,25 @@
     showHub();
   }
 
+  // Learning path: open one of its steps; when the player comes back to the hub, show the path again
+  function openPathStep(st) {
+    VGUI.UI.click();
+    mount();
+    const away = go => { hubTab = 'path'; const b = document.querySelector(`.tb-link[data-go="${go}"]`); if (b) b.click(); };
+    switch (st.kind) {
+      case 'chapter': { const ch = LESSONS.find(c => c.id === st.id); if (!ch) return; const les = ch.lessons.find(l => !done[l.id]) || ch.lessons[0]; pathReturn = true; openLesson(ch, les); break; }
+      case 'think': pathReturn = true; startThink(st.id); break;
+      case 'vision': pathReturn = true; startVision(st.id); break;
+      case 'course': { const c = courseList().find(x => x.id === st.id); if (c) { pathReturn = true; openCourse(c); } break; }
+      case 'master': pathReturn = true; startGreats(st.id); break;
+      case 'quiz': pathReturn = true; startQuiz(); break;
+      case 'puzzles': away('puzzles'); break;
+      case 'game': hubTab = 'path'; if (window.App && App.newGame) App.newGame(); break;
+    }
+  }
+
   function showHub() {
+    if (pathReturn) { hubTab = 'path'; pathReturn = false; }
     if (mode === 'vision' && window.BoardVision) BoardVision.stop();
     if (mode === 'think' && window.ThinkCourse) ThinkCourse.stop();
     if (mode === 'greats' && window.Masters) Masters.stop();
@@ -80,7 +98,7 @@
             h('div', { class: 'bar' }, h('i', { style: { width: (cs.length ? n / cs.length * 100 : 0) + '%' } }))); })())));
     const OPEN = ['courses', 'openings', 'quiz'];
     const tabs = h('div', { class: 'v-tabs hub-tabs' },
-      ...[['lessons', 'Lessons'], ['think', 'Stop blundering'], ['vision', 'Board vision'], ['greats', 'Play like the greats'], ['courses', 'Openings']].map(([id, label]) => {
+      ...[['path', 'Learning path'], ['lessons', 'Lessons'], ['think', 'Stop blundering'], ['vision', 'Board vision'], ['greats', 'Play like the greats'], ['courses', 'Openings']].map(([id, label]) => {
         const on = id === 'courses' ? OPEN.includes(hubTab) : hubTab === id;
         const b = h('button', { class: 'v-tab' + (on ? ' on' : ''), onclick: () => { VGUI.UI.click(); hubTab = id; showHub(); } }, label);
         return b;
@@ -107,6 +125,8 @@
         grid.append(card);
       });
       page.append(grid);
+    } else if (hubTab === 'path') {
+      if (window.LearningPath) LearningPath.renderHub(page, { store: vStore, open: openPathStep });
     } else if (hubTab === 'greats') {
       if (window.Masters) Masters.renderHub(page, { store: vStore, start: id => { VGUI.UI.click(); mount(); startGreats(id); } });
     } else if (hubTab === 'think') {
@@ -784,6 +804,7 @@
     // leaving the Learn page: a Board Vision drill stops (no voice from another page)
     leave() { if (mode === 'vision') { BoardVision.stop(); mode = null; } if (mode === 'think') { ThinkCourse.stop(); mode = null; } if (mode === 'greats') { Masters.stop(); mode = null; } },
     openVision() { mount(); hubTab = 'vision'; showHub(); },
+    openPath() { mount(); hubTab = 'path'; pathReturn = false; if (mode) { this.leave(); } showHub(); },
     hub: showHub,
     openCourse(id) { const c = courseList().find(x => x.id === id); if (c) { mount(); openCourse(c); } },
     openOpeningByName(name) { const l = Openings.library.find(x => x.name === name); if (l) openOpening(l); },

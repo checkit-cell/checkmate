@@ -2114,6 +2114,7 @@
   on('navNext', () => goPly(curPly() + 1));
   on('navLast', () => goPly(S.game.moves.length));
   on('playBotBtn', () => openNewGame());
+  on('pathLink', () => { VGUI.UI.click(); showLearn(); if (window.LearnPage && LearnPage.openPath) LearnPage.openPath(); });
   on('playOnlineBtn', () => openOnline({ search: ONLINE_TCS.includes(set('onlineTc')) ? set('onlineTc') : '5+0' }));
   on('playFriendBtn', () => openOnline({ tab: 'friend' }));
   $('blindInput').addEventListener('keydown', e => { if (e.key === 'Enter') blindPlay($('blindInput').value); });

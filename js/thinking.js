@@ -253,16 +253,34 @@
     const pg = pages[k];
     ctx.boardEl.querySelectorAll('.vz-label').forEach(x => x.remove());
     // every page has its own illustration: a position, the moves that lead to it, arrows and square tags
-    const pos = new C.Position(pg.fen || undefined);
-    let last = 0;
-    for (const sn of (pg.moves || '').split(/\s+/).filter(Boolean)) {
-      const l = pos.legalMoves(); const m = l.find(x => pos.san(x, l).replace(/[+#]/g, '') === sn.replace(/[+#]/g, ''));
-      if (!m) break; pos.make(m); last = m;
-    }
     const sq = n => (8 - +n[1]) * 8 + FILES.indexOf(n[0]);
-    show(pos, { arrows: (pg.arrows || []).map(([a, b, c]) => [sq(a), sq(b), c]), marks: Object.fromEntries(Object.entries(pg.marks || {}).map(([a, b]) => [sq(a), b])),
-      lastMove: last ? [C.mFrom(last), C.mTo(last)] : null, animate: last ? [C.mFrom(last), C.mTo(last)] : null });
-    Object.entries(pg.tags || {}).forEach(([a, [t, kind]]) => label(sq(a), t, 'gm-tag ' + (kind || 'info')));
+    const list = (pg.moves || '').split(/\s+/).filter(Boolean);
+    const pos = new C.Position(pg.fen || undefined);
+    const toMove = sn => { const l = pos.legalMoves(); return l.find(x => pos.san(x, l).replace(/[+#]/g, '') === sn.replace(/[+#]/g, '')); };
+    // play the opening moves instantly, then animate the last few (up to 8) one at a time
+    const prevPg = pages[k - 1], prevList = prevPg && prevPg.fen === pg.fen ? (prevPg.moves || '').split(/\s+/).filter(Boolean) : null;
+    const isPrefix = prevList && prevList.length <= list.length && prevList.every((m, i) => m === list[i]);
+    const from = isPrefix ? prevList.length : Math.max(0, list.length - 8);
+    for (let i = 0; i < from; i++) { const m = toMove(list[i]); if (m) pos.make(m); }
+    const annotate = last => {
+      show(pos, { arrows: (pg.arrows || []).map(([a, b, c]) => [sq(a), sq(b), c]), marks: Object.fromEntries(Object.entries(pg.marks || {}).map(([a, b]) => [sq(a), b])),
+        lastMove: last ? [C.mFrom(last), C.mTo(last)] : null });
+      ctx.boardEl.querySelectorAll('.vz-label').forEach(x => x.remove());
+      Object.entries(pg.tags || {}).forEach(([a, [t, kind]]) => label(sq(a), t, 'gm-tag ' + (kind || 'info')));
+    };
+    const tok = V.anim = {};
+    show(pos, {});
+    let i = from, last = 0;
+    const step = () => {
+      if (!V || V.anim !== tok) return;
+      if (i >= list.length) return annotate(last);
+      const m = toMove(list[i]); i++;
+      if (!m) return annotate(last);
+      pos.make(m); last = m;
+      show(pos, { lastMove: [C.mFrom(m), C.mTo(m)], animate: [C.mFrom(m), C.mTo(m)] });
+      setTimeout(step, i >= list.length ? 400 : 600);
+    };
+    if (list.length) setTimeout(step, 250); else annotate(0);
     const p = panelTop(null);
     p.append(h('div', { class: 'elo' }, `Page ${k + 1} of ${pages.length}`));
     if (pg.cap) p.append(h('div', { class: 'gm-callout look' }, h('b', {}, 'On the board'), h('div', { html: pg.cap })));

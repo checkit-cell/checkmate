@@ -557,15 +557,38 @@
     const n = s.frames.length;
     if (V.frame == null || V.frame >= n) V.frame = 0;
     const fi = V.frame, f = s.frames[fi];
-    const { pos, last } = framePos(s, f);
-    const prev = fi > 0 ? framePos(s, s.frames[fi - 1]).pos.fen() : null;
-    const moved = last && V.dir > 0 && prev !== pos.fen();
     const flip = new C.Position(s.fen).turn === C.BLACK;
-    show(pos, { flipped: flip, arrows: arr(f.arrows), marks: mk(f.marks), lastMove: last ? [C.mFrom(last), C.mTo(last)] : null, animate: moved ? [C.mFrom(last), C.mTo(last)] : null });
-    addTags(f.tags);
+    const split = fr => ((fr && fr.moves) || '').split(/\s+/).filter(Boolean);
+    const cur = split(f), prevM = fi > 0 ? split(s.frames[fi - 1]) : [];
+    // moving forward into a frame that adds moves: play them one at a time, then draw the annotations
+    const grows = V.dir > 0 && cur.length > prevM.length && prevM.every((m, i) => m === cur[i]);
+    const annotate = () => {
+      const { pos, last } = framePos(s, f);
+      show(pos, { flipped: flip, arrows: arr(f.arrows), marks: mk(f.marks), lastMove: last ? [C.mFrom(last), C.mTo(last)] : null });
+      addTags(f.tags);
+    };
+    const playMoves = from => {
+      const tok = V.anim = {};
+      const pos = framePos(s, { moves: cur.slice(0, from).join(' ') }).pos;
+      show(pos, { flipped: flip });
+      let i = from;
+      const nextMove = () => {
+        if (!V || V.anim !== tok) return;
+        if (i >= cur.length) { V.anim = null; return annotate(); }
+        const l = pos.legalMoves(); const m = l.find(x => strip(pos.san(x, l)) === strip(cur[i]));
+        if (!m) { V.anim = null; return annotate(); }
+        pos.make(m); i++;
+        show(pos, { flipped: flip, lastMove: [C.mFrom(m), C.mTo(m)], animate: [C.mFrom(m), C.mTo(m)] });
+        setTimeout(nextMove, i >= cur.length ? 450 : 750);
+      };
+      setTimeout(nextMove, 300);
+    };
+    V.anim = null;
+    if (grows) playMoves(prevM.length); else annotate();
     p.append(h('div', { class: 'gm-ph' }, h('h3', {}, s.page), n > 1 ? h('span', { class: 'gm-fcount' }, `${fi + 1} / ${n}`) : null));
     if (n > 1) p.append(h('div', { class: 'gm-fdots' }, ...s.frames.map((x, k) => h('i', { class: k < fi ? 'seen' : k === fi ? 'cur' : '' }))));
     p.append(h('div', { class: 'ln-text v-inset gm-frame', html: `<p>${f.text}</p>` }));
+    if (cur.length) p.append(h('button', { class: 'link gm-replay', onclick: () => { VGUI.UI.click(); playMoves(Math.max(0, prevM.length < cur.length && prevM.every((m, i) => m === cur[i]) ? prevM.length : cur.length - 1)); } }, '↺ Replay the moves'));
     const cols = [...new Set((f.arrows || []).map(a => a[2] || 'green'))];
     if (cols.length) p.append(h('div', { class: 'gm-legend' }, ...cols.map(c => h('span', {}, h('i', { class: 'gm-sw ' + c }), LEGEND[c] || ''))));
     if (fi === n - 1) {

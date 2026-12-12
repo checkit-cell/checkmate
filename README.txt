@@ -208,3 +208,13 @@ NEW IN v1.4 — PLAY LIKE THE GREATS, OPENINGS PACK, CLEANER LAYOUT
   Pole, Bongcloud).
 - Home: the platform name and logo replace the old slogan; less text overall.
 - Game over window has a Home button.
+
+NEW IN v1.5 — LEARNING PATH, OPENING OVERVIEWS, ANIMATED WALKTHROUGHS
+- Learn > Learning path (also linked from the home page): 9 units from the pieces
+  to attack and calculation, built from the site's lessons, drills, courses,
+  Play like the greats, puzzles and bot games. Three placement questions pick
+  the starting unit; earlier units stay open for review. Anything finished
+  elsewhere counts. Each unit unlocks the next (or skip ahead).
+- Opening courses start with "About this opening": why it is played, what it
+  sets up, play style, who it suits and risk, with an annotated key position.
+- Walkthrough moves now play one at a time with animation (and a Replay link).
