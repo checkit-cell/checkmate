@@ -38,8 +38,15 @@
     BoardVision.start(id, { bv, panel: $('lnPanel'), boardEl: $('lnBoard'), store: vStore, back: () => { hubTab = 'vision'; showHub(); } });
   }
 
+  function startThink(id) {
+    mode = 'think';
+    showView();
+    ThinkCourse.start(id, { bv, panel: $('lnPanel'), boardEl: $('lnBoard'), store: vStore, back: () => { hubTab = 'think'; showHub(); } });
+  }
+
   function showHub() {
     if (mode === 'vision' && window.BoardVision) BoardVision.stop();
+    if (mode === 'think' && window.ThinkCourse) ThinkCourse.stop();
     mode = null;
     $('learnHub').classList.remove('hidden');
     $('lessonView').classList.add('hidden');
@@ -57,7 +64,7 @@
           return h('div', { class: 'learn-progress v-panel' }, h('b', {}, `${n} / ${cs.length}`), h('span', {}, 'opening courses learned'),
             h('div', { class: 'bar' }, h('i', { style: { width: (cs.length ? n / cs.length * 100 : 0) + '%' } }))); })())));
     const tabs = h('div', { class: 'v-tabs hub-tabs' },
-      ...[['lessons', 'Lessons'], ['vision', 'Board vision'], ['courses', 'Opening courses'], ['openings', 'Opening library'], ['quiz', 'Opening quiz']].map(([id, label]) => {
+      ...[['lessons', 'Lessons'], ['think', 'Stop blundering'], ['vision', 'Board vision'], ['courses', 'Opening courses'], ['openings', 'Opening library'], ['quiz', 'Opening quiz']].map(([id, label]) => {
         const b = h('button', { class: 'v-tab' + (hubTab === id ? ' on' : ''), onclick: () => { VGUI.UI.click(); hubTab = id; showHub(); } }, label);
         return b;
       }));
@@ -77,6 +84,8 @@
         grid.append(card);
       });
       page.append(grid);
+    } else if (hubTab === 'think') {
+      if (window.ThinkCourse) ThinkCourse.renderHub(page, { store: vStore, start: id => { VGUI.UI.click(); mount(); startThink(id); } });
     } else if (hubTab === 'vision') {
       if (window.BoardVision) BoardVision.renderHub(page, { store: vStore, start: id => { VGUI.UI.click(); mount(); startVision(id); } });
     } else if (hubTab === 'courses') {
@@ -684,6 +693,7 @@
     else if (mode === 'opening') openingMove(m, animate);
     else if (mode === 'course') courseMove(m, animate);
     else if (mode === 'vision') BoardVision.onMove(m);
+    else if (mode === 'think') ThinkCourse.onMove(m);
   }
 
   window.LearnPage = {
@@ -693,7 +703,7 @@
     },
     show() { mount(); if (!mode) showHub(); else bv.render(); },
     // leaving the Learn page: a Board Vision drill stops (no voice from another page)
-    leave() { if (mode === 'vision') { BoardVision.stop(); mode = null; } },
+    leave() { if (mode === 'vision') { BoardVision.stop(); mode = null; } if (mode === 'think') { ThinkCourse.stop(); mode = null; } },
     openVision() { mount(); hubTab = 'vision'; showHub(); },
     hub: showHub,
     openCourse(id) { const c = courseList().find(x => x.id === id); if (c) { mount(); openCourse(c); } },

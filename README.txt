@@ -188,3 +188,11 @@ NEW IN v1.2 — PIECE STYLES AND SITE THEMES
   Steel, Ivory & Ebony, Copper, Gold & Onyx, Cobalt, Flat). Any style works with
   any finish, including in variants.
 - Options > Interface > Theme: Dark, Light, Midnight, Coffee, High contrast.
+
+NEW IN v1.3 — STOP BLUNDERING (Learn > Stop blundering)
+- A course for players who hang pieces, miss chances, or get lost after the opening:
+  The blunder check (lesson), What's loose?, What's the threat? (spot it, then stop
+  it), Safe or blunder? (real blunders from real games), Spot the chance, After the
+  opening (lesson), Your worst piece, and Blunder guard games.
+- Blunder guard (Play a bot > More options): stops a move that loses material and
+  shows the opponent's reply. Guard games are unrated.

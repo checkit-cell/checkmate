@@ -264,6 +264,7 @@
     if (S.hint && S.viewPly == null) list.push([S.hint[0], S.hint[1], 'rgba(70,165,255,.85)']);
     if (S.review) reviewArrows().forEach(a => list.push(a));
     S.userArrows.forEach(([a, b]) => list.push([a, b, 'rgba(255,170,0,.82)']));
+    (S.guardArrow || []).forEach(a => list.push(a));
     arrowsEl.innerHTML = list.map(([a, b, c]) => `<path d="${arrowPath(a, b)}" fill="${c}"/>`).join('');
   }
 
@@ -686,7 +687,45 @@
     return rec;
   }
 
-  function playerMove(m, animate) {
+  // ---------- Blunder guard: stop a move that loses material, show why ----------
+  let guardEng = null, guardWin = null;
+  function guardCheck(m) {
+    const pos = S.game.pos;
+    const e = guardEng || (guardEng = new C.Engine());
+    const cl = x => Math.max(-3000, Math.min(3000, x));
+    const before = cl(e.analyze(new C.Position(pos.fen()), 140, 10).score);
+    const after = new C.Position(pos.fen()); after.make(m);
+    const r = e.analyze(after, 160, 10);
+    const mine = -cl(r.score);
+    if (before - mine < 200 || mine > 250) return null; // fine, or still clearly winning
+    return { reply: r.best, after, drop: before - mine, mate: r.score > 90000 };
+  }
+  function guardWarn(m, proceed) {
+    const g = guardCheck(m);
+    if (!g) return false;
+    const legal = S.game.pos.legalMoves();
+    const mySan = S.game.pos.san(m, legal);
+    const replySan = g.reply ? g.after.san(g.reply, g.after.legalMoves()) : null;
+    S.guardStops = (S.guardStops || 0) + 1;
+    render();
+    S.guardArrow = g.reply ? [[C.mFrom(g.reply), C.mTo(g.reply), 'rgba(225,55,40,.85)']] : [];
+    renderArrows();
+    guardWin = VGUI.frame({
+      title: 'Blunder guard', width: 'min(380px, 94vw)',
+      render: body => body.append(
+        h('p', { html: `<b>Hold on.</b> After <b>${mySan}</b>, your opponent can play <b>${replySan || 'a strong reply'}</b> (red arrow) ${g.mate ? 'and checkmate you.' : `and you lose about ${Math.round(g.drop / 100)} pawn${Math.round(g.drop / 100) === 1 ? '' : 's'} worth of material.`}` }),
+        h('p', { class: 'v-desc' }, 'Run the blunder check: after your move, what are their checks, captures and threats?')),
+      buttons: [
+        { label: 'Choose another move', primary: true, onclick: w => w.close() },
+        { label: 'Play it anyway', onclick: w => { w.close(); proceed(); } },
+      ],
+      onclose: () => { guardWin = null; S.guardArrow = []; renderArrows(); },
+    });
+    return true;
+  }
+
+  function playerMove(m, animate, forced) {
+    if (!forced && S.assists && S.assists.guard && !S.online && !S.review && guardWarn(m, () => playerMove(m, animate, true))) return;
     const rec = applyMove(m, animate);
     if (!rec) return;
     if (S.online) onlineSendMove(rec);
@@ -1470,7 +1509,7 @@
   //  New Game window
   // =====================================================================
   function assistsFromSettings() {
-    return { botChat: set('botChat'), evalBar: set('evalBar'), threats: set('threats'), suggest: set('suggest'), feedback: set('feedback'), engine: set('engine'), allowTakebacks: set('allowTakebacks'), allowHints: set('allowHints'), blindfold: !!set('blindfold') };
+    return { botChat: set('botChat'), evalBar: set('evalBar'), threats: set('threats'), suggest: set('suggest'), feedback: set('feedback'), engine: set('engine'), allowTakebacks: set('allowTakebacks'), allowHints: set('allowHints'), blindfold: !!set('blindfold'), guard: !!set('guard') };
   }
 
   let ngWin = null;
@@ -1846,6 +1885,7 @@
           h('div', { class: 'ng-sub' }, 'Blindfold'),
           cb('blindfold', 'Blindfold game', 'The pieces are invisible. The bot\'s moves are read aloud. Tap squares, type or say your moves; hold Peek to look.'),
           h('div', { class: 'ng-sub' }, 'Assists'),
+          cb('guard', 'Blunder guard', 'Stops you before a move that loses material and shows why. Guard games are unrated.'),
           h('div', { class: 'ng-assists' },
             cb('evalBar', 'Evaluation bar', 'Live engine evaluation beside the board.'),
             cb('threats', 'Threat arrows', 'Red arrows show pieces of yours under attack.'),
@@ -1854,7 +1894,7 @@
             cb('engine', 'Engine', 'Shows the engine\'s evaluation and best move.'),
             cb('allowTakebacks', 'Allow takebacks', 'Taking a move back makes the game unrated.'),
             cb('allowHints', 'Allow hints', 'Using a hint makes the game unrated.'))));
-      if (d.variant !== 'standard' || (preset && preset.blindfold)) more.open = true;
+      if (d.variant !== 'standard' || (preset && (preset.blindfold || preset.guard))) more.open = true;
 
       body.append(h('div', { class: 'ng-page' },
         h('div', { class: 'ng-left' }, list), strip,
@@ -1876,8 +1916,8 @@
           w.close();
           startGame({
             bot, elo: d.botId === 'custom' ? d.elo : bot.elo, player, tc: d.tc, startFen, variant: d.variant, fen: d.fen,
-            rated: d.variant === 'standard' && d.botId !== 'custom',
-            assists: { botChat: d.botChat, evalBar: d.evalBar, threats: d.threats, suggest: d.suggest, feedback: d.feedback, engine: d.engine, allowTakebacks: d.allowTakebacks, allowHints: d.allowHints, blindfold: !!d.blindfold },
+            rated: d.variant === 'standard' && d.botId !== 'custom' && !d.guard,
+            assists: { botChat: d.botChat, evalBar: d.evalBar, threats: d.threats, suggest: d.suggest, feedback: d.feedback, engine: d.engine, allowTakebacks: d.allowTakebacks, allowHints: d.allowHints, blindfold: !!d.blindfold, guard: !!d.guard },
           });
         } },
         { label: 'Cancel', onclick: w => w.close() },
@@ -2215,6 +2255,7 @@
   window.App = {
     toast, openOnline,
     playBlindfold() { showHome(); openNewGame(null, { blindfold: true }); },
+    playGuard() { showHome(); openNewGame(null, { guard: true }); },
     showScreen, setNav, youAvatar,
     openPuzzle(p) { showPuzzles(); window.PuzzlesPage.openPuzzle(p); },
     playLine(line, side) {

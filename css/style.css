@@ -1186,3 +1186,10 @@ body[data-theme="light"] * { text-shadow: none !important; }
 .v-layer { overflow: clip; }
 .v-check { position: relative; }
 .v-check input { left: 0; top: 0; width: 1px; height: 1px; }
+/* Think before you move (Learn) */
+.tk-q { padding: 10px 12px; overflow: visible; }
+.tk-q > b { display: block; font-size: 15px; color: var(--bright); }
+.tk-busy { color: var(--dim); }
+.tk-safe { background: #2f6a33 !important; color: #fff !important; border-color: #5fae55 !important; }
+.tk-blunder { background: #7a2a22 !important; color: #fff !important; border-color: #d0574a !important; }
+.ln-text h3 { margin: 0 0 6px; color: var(--bright); font-size: 15px; }
