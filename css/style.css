@@ -375,7 +375,7 @@ body.hide-material .captured { visibility: hidden; }
 .sq.mark::before { background: rgba(235, 70, 50, .55); }
 .sq.check::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 30, 0, .95) 0%, rgba(230, 0, 0, .5) 40%, transparent 72%); }
 .sq.hover { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7); }
-.coord { position: absolute; font: bold max(9px, calc(var(--size) / 50)) var(--font); pointer-events: none; z-index: 1; }
+.coord { position: absolute; font: bold max(9px, calc(var(--size) / 50)) var(--font); pointer-events: none; z-index: 3; }
 .coord.rank { top: 3%; left: 4%; }
 .coord.file { bottom: 2%; right: 5%; }
 .sq.light .coord { color: var(--coord-light); }

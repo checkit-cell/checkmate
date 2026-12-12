@@ -35,7 +35,7 @@
   };
 
   const DEFAULTS = {
-    board: 'slate', pieces: 'steel', accent: 'amber', glass: true, backdrop: 'still',
+    board: 'slate', pieces: 'frost', accent: 'amber', glass: true, backdrop: 'still',
     coords: true, highlightLast: true, animation: 'normal', pieceShadow: true,
     autoQueen: false, confirmResign: true, showLegal: true, whiteBottom: false, castling: 'normal', botSpeed: 'natural', realisticTime: false,
     showRatings: true, showMaterial: true, timestamps: true, classify: true, postGame: true,
@@ -49,6 +49,8 @@
   try { Object.assign(values, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* no storage */ }
   // v1.1: the moving background redrew the whole screen every frame (laggy on phones), so everyone starts
   // on the still one once; it can still be switched back on in Options
+  // v1.2: the new Frost pieces become the default; anyone still on the old default (Steel) moves over once
+  if (!values.frostSwitch) { if (values.pieces === 'steel') values.pieces = 'frost'; values.frostSwitch = true; try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* ignore */ } }
   if (!values.perfReset1) { values.backdrop = values.backdrop === 'plain' ? 'plain' : 'still'; values.perfReset1 = true; try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* ignore */ } }
   if (!BOARDS[values.board]) values.board = DEFAULTS.board;
   if (!Pieces.SETS[values.pieces]) values.pieces = DEFAULTS.pieces;

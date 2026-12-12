@@ -91,6 +91,13 @@
       w: { g: ['#ffffff', '#dfe7ef', '#aebdcc'], o: '#17222e', l: '#8193a6', e: '#17222e', hi: 0.9, sh: 0.4 },
       b: { g: ['#4f7fb3', '#24476f', '#0f2238'], o: '#050c14', l: '#86acd6', e: '#e3efff', hi: 0.4, sh: 0.18 },
     },
+    // Frost: chunkier proportions, a heavy outline and a glossy cap of light
+    frost: {
+      name: 'Frost',
+      chunky: true, ow: 8.5, gloss: 0.7,
+      w: { g: ['#ffffff', '#e1e8f0', '#a3b2c3'], o: '#1a2330', l: '#8797aa', e: '#1a2330', hi: 0.95, sh: 0.3 },
+      b: { g: ['#6c7a8c', '#3d4858', '#1f2631'], o: '#0a0e14', l: '#a4b3c4', e: '#e6eef7', hi: 0.5, sh: 0.16 },
+    },
     flat: {
       name: 'Flat',
       w: { g: ['#f5f5f5', '#f5f5f5', '#f5f5f5'], o: '#222222', l: '#bdbdbd', e: '#222222', hi: 0, sh: 0 },
@@ -102,11 +109,15 @@
     const s = SHAPES[type], c = set[side];
     const body = s.body;
     let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>` +
+      (set.gloss ? `<radialGradient id="gl" cx=".35" cy=".18" r=".55"><stop offset="0" stop-color="#fff" stop-opacity="${set.gloss}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` : '') +
       `<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.g[0]}"/><stop offset=".55" stop-color="${c.g[1]}"/><stop offset="1" stop-color="${c.g[2]}"/></linearGradient>` +
       `<linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="${c.sh}"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${c.sh * 0.5}"/></linearGradient>` +
       `<clipPath id="c">${body}</clipPath></defs>` +
-      `<g fill="${c.o}" stroke="${c.o}" stroke-width="6" stroke-linejoin="round">${body}</g>` +
+      // chunky sets: wider and a little squatter, scaled about the middle of the base
+      (set.chunky ? '<g transform="translate(50 94) scale(1.16 1.03) translate(-50 -93)">' : '') +
+      `<g fill="${c.o}" stroke="${c.o}" stroke-width="${set.ow || 6}" stroke-linejoin="round">${body}</g>` +
       `<g fill="url(#f)">${body}</g>`;
+    if (set.gloss) out += `<rect x="0" y="0" width="100" height="100" fill="url(#gl)" clip-path="url(#c)"/>`;
     if (c.sh) out += `<rect x="0" y="0" width="100" height="100" fill="url(#s)" clip-path="url(#c)"/>`;
     if (c.hi) {
       out += `<g clip-path="url(#c)" fill="none" stroke-width="2.6">` +
@@ -119,6 +130,7 @@
     if (s.lines) out += `<g fill="none" stroke="${c.l}" stroke-width="2.4" stroke-linecap="round">${s.lines}</g>`;
     if (s.cut) out += `<g fill="none" stroke="${c.o}" stroke-width="4" stroke-linecap="round">${s.cut}</g>`;
     if (s.dots) out += `<g fill="${c.e}">${s.dots}</g>`;
+    if (set.chunky) out += '</g>';
     return out + '</svg>';
   }
 
