@@ -27,7 +27,7 @@
     { title: 'Opening principles', blurb: 'Develop fast, castle, fight for the center. Learn your first real opening.',
       steps: [{ kind: 'chapter', id: 'openings101' }, { kind: 'master', id: 'morphy' }, { kind: 'course', id: 'italian' }, { kind: 'quiz', n: 3 }] },
     { title: 'Safe moves and plans', blurb: 'Check every move for blunders, see your opponent\'s ideas, and know what to do after the opening.',
-      steps: [{ kind: 'think', id: 'safe' }, { kind: 'think', id: 'plan' }, { kind: 'think', id: 'worst' }, { kind: 'master', id: 'petrosian' }, { kind: 'game', win: true, elo: 600 }] },
+      steps: [{ kind: 'think', id: 'safe' }, { kind: 'think', id: 'plan' }, { kind: 'master', id: 'petrosian' }, { kind: 'game', win: true, elo: 600 }] },
     { title: 'Endgames', blurb: 'The king as a fighter, passed pawns and simple technique to turn an advantage into a win.',
       steps: [{ kind: 'chapter', id: 'endgames' }, { kind: 'master', id: 'capablanca' }, { kind: 'master', id: 'carlsen' }, { kind: 'puzzles', n: 10 }] },
     { title: 'Strategy', blurb: 'Active pieces, weak pawns and squares, and a solid defense to answer 1.e4.',

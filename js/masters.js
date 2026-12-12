@@ -136,7 +136,7 @@
         { ex: 'find', fen: '2r3k1/pp3ppp/8/8/8/7P/PP3PP1/3R2K1 w - - 0 1', good: ['Rd7'], prompt: 'Put your rook to work.',
           hint: 'Which rank is the best place for a rook in an endgame?', why: 'Rd7 reaches the 7th rank and attacks b7 and f7 at the same time.' },
       ],
-      practice: [['Drill: your worst piece', 'think:worst'], ['Opening courses', 'courses']],
+      practice: [['Play a bot', 'bot'], ['Opening courses', 'courses']],
     },
     {
       id: 'tal', name: 'Mikhail Tal', short: 'Tal', initials: 'MT', hue: 355,
