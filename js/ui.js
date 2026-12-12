@@ -548,8 +548,10 @@
     list.innerHTML = html;
     const curEl = list.querySelector('.mv.cur');
     if (curEl) {
+      // keep the current move visible by scrolling the move list itself, never the page (phones)
       const r = curEl.getBoundingClientRect(), lr = list.getBoundingClientRect();
-      if (r.bottom > lr.bottom || r.top < lr.top) curEl.scrollIntoView({ block: 'nearest' });
+      if (r.bottom > lr.bottom) list.scrollTop += r.bottom - lr.bottom;
+      else if (r.top < lr.top) list.scrollTop -= lr.top - r.top;
     }
     const op = Openings.identify(S.game.startFen, S.game.uciList().slice(0, curPly()));
     $('openingLine').textContent = op ? `${op.eco} · ${op.name}` : (S.game.startFen === C.START_FEN ? (curPly() ? 'Out of book' : 'Starting position') : 'Custom position');
@@ -1785,7 +1787,7 @@
           rows.forEach((x, k) => { if (!x.section) n++; if (k === i) rowEls[n].classList.add('on'); });
           syncStrip();
           drawCard();
-        });
+        }, { noScroll: true });
       // phones: the same opponents as a row of portraits you can swipe through
       const stripRows = rows.filter(r => !r.section);
       const strip = h('div', { class: 'ng-strip' }, ...stripRows.map(r => h('button', { class: 'ng-strip-bot' + (r.id === d.botId ? ' on' : ''), 'data-id': r.id, onclick: () => {
@@ -1796,7 +1798,6 @@
         syncStrip(); drawCard();
       } }, h('span', { class: 'ng-strip-ava', html: Bots.avatar(r.look, 52) }), h('b', {}, r.id === 'custom' ? 'Custom' : r.name), h('small', {}, r.id === 'custom' ? 'any' : String(r.elo)))));
       const syncStrip = () => strip.querySelectorAll('.ng-strip-bot').forEach(x => x.classList.toggle('on', x.dataset.id === d.botId));
-      requestAnimationFrame(() => { const on = strip.querySelector('.on'); if (on) strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2 + on.clientWidth / 2; });
       const drawCard = () => {
         const b = currentBot();
         card.innerHTML = '';

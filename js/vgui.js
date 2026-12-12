@@ -154,9 +154,14 @@
       scroller.append(line);
     });
     wrap.append(scroller);
-    requestAnimationFrame(() => {
+    // show the selected row by scrolling this list only (never the window or page around it);
+    // opts.noScroll keeps the list exactly where it is
+    if (!(opts && opts.noScroll)) requestAnimationFrame(() => {
       const on = scroller.querySelector('.on');
-      if (on) on.scrollIntoView({ block: 'nearest' });
+      if (!on) return;
+      const r = on.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+      if (r.top < sr.top) scroller.scrollTop -= sr.top - r.top;
+      else if (r.bottom > sr.bottom) scroller.scrollTop += r.bottom - sr.bottom;
     });
     return wrap;
   }

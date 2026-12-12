@@ -1180,3 +1180,9 @@ body[data-theme="contrast"] * { backdrop-filter: none !important; text-shadow: n
 .opt-style b { font-weight: normal; font-size: 12px; }
 .opt-style.on { border-color: var(--accent); background: rgba(240, 160, 40, .18); }
 body[data-theme="light"] * { text-shadow: none !important; }
+
+/* windows never get scrolled out of place: the layer behind a window can't scroll at all (not even when
+   the browser focuses a hidden checkbox), and checkbox inputs stay inside their label */
+.v-layer { overflow: clip; }
+.v-check { position: relative; }
+.v-check input { left: 0; top: 0; width: 1px; height: 1px; }
