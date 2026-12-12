@@ -465,6 +465,28 @@
     };
   }
 
+  // Explain a losing move accurately: is the moved piece itself lost, was something else already
+  // under attack, or did the player skip a tactic of their own?
+  function whyBad(pos, mv, after, r, base) {
+    const reply = r.reply, me = pos.turn;
+    const replySan = reply ? san(after, reply) : '';
+    const pieceAt = (p, q) => PNAME[p.board[q] & 7] || 'piece';
+    if (base.best && base.score > 200 && r.mine < base.score - 200 && C.mTo(base.best) !== C.mTo(mv))
+      return `<b>You had something much better:</b> <b>${san(pos, base.best)}</b>. Before improving a piece, always check for your own checks, captures and threats.`;
+    if (reply && C.mTo(reply) === C.mTo(mv))
+      return `<b>That square isn't safe.</b> Your ${pieceAt(after, C.mTo(mv))} on ${sqName(C.mTo(mv))} can be taken: <b>${replySan}</b>. Check what attacks a square before you move there.`;
+    if (reply && after.board[C.mTo(reply)] && ((after.board[C.mTo(reply)] >> 3) & 1) === me) {
+      const tq = C.mTo(reply), what = `${pieceAt(after, tq)} on ${sqName(tq)}`;
+      // was it already attacked before this move?
+      const q = passMove(pos);
+      const already = q && q.legalMoves().some(m2 => C.mTo(m2) === tq && pos.board[C.mFrom(m2)] === after.board[C.mFrom(reply)]);
+      return already
+        ? `<b>Your ${what} was already under attack</b>, and this move doesn't help it. They answer <b>${replySan}</b>. Before improving a piece, check what of yours is loose.`
+        : `<b>This move leaves your ${what} unprotected.</b> They answer <b>${replySan}</b>.`;
+    }
+    return `<b>This move allows ${replySan || 'a strong reply'}.</b> Run the blunder check before moving.`;
+  }
+
   // ---------------------------------------------------------------- 7. your worst piece
   function mobility(pos, s) {
     const t = pos.board[s] & 7;
@@ -472,14 +494,40 @@
     const n = pos.legalMoves().filter(m => C.mFrom(m) === s).length;
     return n / MAXMOB[t];
   }
+  // "improve your worst piece" only makes sense in a quiet position: nothing of yours hanging,
+  // no tactic waiting for either side, and no big material imbalance. Real-game positions from the
+  // puzzle set are tested with the engine until one passes (the last candidate is used as a fallback).
+  function quietPosition() {
+    let fallback = null;
+    for (let t = 0; t < 14; t++) {
+      const x = puzzlePositions(o => {
+        const pos = o.p0;
+        if (pos.inCheck() || pos.board.filter(Boolean).length < 18) return false;
+        const mine = Array.from(pos.board).map((p, s) => (p && ((p >> 3) & 1) === pos.turn && MAXMOB[p & 7] ? s : -1)).filter(s => s >= 0);
+        return mine.length >= 3;
+      });
+      if (!x) continue;
+      const pos = x.p0;
+      fallback = fallback || pos;
+      const base = evalFor(pos, 130);
+      if (Math.abs(base.score) > 250) continue;                          // already lopsided
+      if (base.best && pos.board[C.mTo(base.best)] && base.score > 120) continue;   // a winning capture is on: that's a tactic, not a quiet position
+      const q = passMove(pos);                                            // what would the opponent do with a free move?
+      if (!q) continue;
+      const threat = evalFor(q, 130);                                     // opponent's view
+      if (-threat.score < base.score - 120) continue;                     // passing loses material: something is hanging
+      return pos;
+    }
+    return fallback || new C.Position();
+  }
+
   function worstQ() {
-    const x = puzzlePositions(o => {
-      const pos = o.p1;
-      if (pos.inCheck() || pos.board.filter(Boolean).length < 18) return false;
-      const mine = Array.from(pos.board).map((p, s) => (p && ((p >> 3) & 1) === pos.turn && MAXMOB[p & 7] ? s : -1)).filter(s => s >= 0);
-      return mine.length >= 3;
-    }) || puzzlePositions();
-    const pos = x.p1, me = pos.turn;
+    panelTop('Which is your least active piece?', 'Finding a quiet position from a real game...');
+    later(() => worstStart(quietPosition()));
+  }
+  function worstStart(pos) {
+    if (!V) return;
+    const me = pos.turn;
     const pieces = Array.from(pos.board).map((p, s) => (p && ((p >> 3) & 1) === me && MAXMOB[p & 7] ? s : -1)).filter(s => s >= 0);
     const mob = Object.fromEntries(pieces.map(s => [s, mobility(pos, s)]));
     const low = Math.min(...pieces.map(s => mob[s]));
@@ -496,6 +544,7 @@
       ctx.bv.marks(m);
       const nameOf = q => `${PNAME[pos.board[q] & 7]} on ${sqName(q)}`;
       const target = ok ? s : worst[0];
+      V.target = target;
       const moves = pos.legalMoves().filter(mm => C.mFrom(mm) === target);
       feedback(ok, (ok ? `<b>Yes:</b> the ${nameOf(s)} can only reach ${Math.round(mob[s] * MAXMOB[pos.board[s] & 7])} squares.` : `<b>Not the worst.</b> The ${nameOf(target)} is doing less (${Math.round(mob[target] * MAXMOB[pos.board[target] & 7])} squares).`) +
         (moves.length ? ' Now move it to a better square.' : ' It can\'t move at all right now: free it by moving a pawn or piece out of its way.'));
@@ -520,7 +569,7 @@
           const bestOfPiece = base.best && C.mFrom(base.best) === target ? san(pos, base.best) : null;
           let txt;
           if (okMove) txt = `<b>Better.</b> From ${sqName(C.mTo(mv))} it reaches ${Math.round(newMob * MAXMOB[pos.board[target] & 7])} squares instead of ${Math.round(mob[target] * MAXMOB[pos.board[target] & 7])}.`;
-          else if (r.loss > 120) txt = `<b>Careful:</b> that square isn't safe${r.reply ? `: they answer <b>${san(after, r.reply)}</b>` : ''}. Run the blunder check before moving.`;
+          else if (r.loss > 120) txt = whyBad(pos, mv, after, r, base);
           else txt = `<b>Not much better.</b> Look for a square where it controls more of the board.`;
           if (!okMove && bestOfPiece) txt += ` For example <b>${bestOfPiece}</b>.`;
           feedback(okMove, txt);
@@ -534,6 +583,7 @@
   function onMove(m) { if (V && V.onMove && !V.locked) V.onMove(m); }
 
   window.ThinkCourse = { LEVELS, renderHub, helpers: { puzzlePositions, passMove, evalFor, moveLoss }, start: (id, c) => start(id, c), stop, onMove, active: () => !!V,
-    debug: () => (V ? { kind: V.lv.kind, i: V.i, ok: V.ok, results: V.results.length, tap: !!V.onTap, move: !!V.onMove, locked: V.locked,
+    _tap: q => { if (V && V.onTap) V.onTap(q); }, _target: () => (V ? V.target : -1),
+    debug: () => (V ? { fen: ctx.bv.pos && ctx.bv.pos.fen ? ctx.bv.pos.fen() : null, kind: V.lv.kind, i: V.i, ok: V.ok, results: V.results.length, tap: !!V.onTap, move: !!V.onMove, locked: V.locked,
       fen: ctx.bv.pos && ctx.bv.pos.fen ? ctx.bv.pos.fen() : null, flipped: ctx.bv.flipped } : null) };
 })();
