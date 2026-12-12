@@ -284,7 +284,16 @@
     return { captured, adv: Math.round(score / 100) };
   }
 
-  const youAvatar = size => Bots.avatar({ id: 'you', bg: '#3d5a78', skin: '#e2b893', hair: 'short', hairColor: '#4a3220', shirt: '#5a6a7a', collar: '#c9d4de' }, size || 40);
+  const youAvatar = size => {
+    size = size || 40;
+    const photo = window.Account && Account.user && Account.user.photo;
+    if (photo) return `<img src="${String(photo).replace(/"/g, '&quot;')}" width="${size}" height="${size}" alt="" referrerpolicy="no-referrer" style="display:block;object-fit:cover">`;
+    return Bots.avatar({ placeholder: true }, size);
+  };
+  // opponent from a saved game: real people (online games) get the no-picture silhouette
+  const oppFor = rec => rec.online || rec.botId === 'online'
+    ? { id: 'online', name: String(rec.botName || 'Opponent').replace(/ \(online\)$/, ''), title: 'Online opponent', elo: rec.elo, look: { placeholder: true } }
+    : Bots.byId(rec.botId, rec.elo);
 
   function renderBars() {
     const topColor = S.flipped ? C.WHITE : C.BLACK;
@@ -1137,7 +1146,7 @@
   function openReview(rec) {
     closeWindows(); cancelBot(); hidePromo();
     S.review = true;
-    S.bot = Bots.byId(rec.botId, rec.elo);
+    S.bot = oppFor(rec);
     S.elo = rec.elo;
     S.player = rec.player;
     S.flipped = set('whiteBottom') ? false : S.player === C.BLACK;
@@ -1431,13 +1440,12 @@
     if (rematchWin) { rematchWin.close(); rematchWin = null; }
   }
 
-  const hashOf = str => { let x = 0; for (const c of String(str)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
 
   function startOnline(code, color, g) {
     stopOnline();
     if (onlineWin) { onlineWin.close(); onlineWin = null; }
     const opp = (color === 0 ? g.black : g.white) || { uid: '?', name: 'Opponent', rating: 400 };
-    const look = Bots.BOTS[hashOf(opp.uid) % Bots.BOTS.length].look;
+    const look = { placeholder: true };
     const bot = { id: 'online', name: opp.name, title: 'Online opponent', look, elo: opp.rating, group: 'Online' };
     S.online = { code, color, oppUid: opp.uid };
     store.set(ONLINE_KEY, { code, color });
@@ -1900,7 +1908,7 @@
     list.innerHTML = '';
     if (!profile.history.length) { list.innerHTML = '<div class="empty">No games yet. Your finished games will show up here.</div>'; return; }
     profile.history.forEach(rec => {
-      const b = Bots.byId(rec.botId, rec.elo);
+      const b = oppFor(rec);
       const res = rec.winner === -1 ? ['d', '½'] : rec.winner === rec.player ? ['w', 'W'] : ['l', 'L'];
       const date = new Date(rec.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
       const row = h('div', { class: 'rg', title: 'Review this game' },

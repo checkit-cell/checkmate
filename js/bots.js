@@ -5,36 +5,129 @@
 (function (global) {
   'use strict';
 
-  // opts: bg, skin, hair ('short'|'long'|'bald'|'bun'|'curly'|'cap'|'none'), hairColor, beard, glasses, shirt, collar, robot
+  // opts: bg, skin, hair ('short'|'long'|'bald'|'bun'|'curly'|'cap'|'none'), hairColor, beard, glasses, shirt, collar, frown,
+  //       robot (+ eye), or placeholder: true for the plain grey "no picture" silhouette
+  const hexRgb = h => { h = String(h).replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  // mix a colour toward white (amt > 0) or black (amt < 0)
+  const shade = (hex, amt) => {
+    const t = amt < 0 ? 0 : 255, a = Math.abs(amt);
+    return '#' + hexRgb(hex).map(v => Math.round(v + (t - v) * a).toString(16).padStart(2, '0')).join('');
+  };
+
+  function placeholder(size) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">` +
+      '<rect width="64" height="64" fill="#a7adb4"/>' +
+      '<circle cx="32" cy="25" r="11.5" fill="#e9ecef"/>' +
+      '<path d="M9 64 C10 49 20 41.5 32 41.5 C44 41.5 54 49 55 64 Z" fill="#e9ecef"/></svg>';
+  }
+
+  function robot(o, size) {
+    const id = 'r' + (o.id || 'x'), eye = o.eye || '#3fd07a';
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs>` +
+      `<radialGradient id="bg${id}" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="${shade(o.bg, 0.18)}"/><stop offset="1" stop-color="${shade(o.bg, -0.55)}"/></radialGradient>` +
+      `<linearGradient id="m${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4e8"/><stop offset="1" stop-color="#8e979f"/></linearGradient>` +
+      `<radialGradient id="g${id}"><stop offset="0" stop-color="${eye}" stop-opacity=".55"/><stop offset="1" stop-color="${eye}" stop-opacity="0"/></radialGradient></defs>` +
+      `<rect width="64" height="64" fill="url(#bg${id})"/>` +
+      // body and neck
+      `<path d="M8 64 C9 54 16 49 24 48 H40 C48 49 55 54 56 64 Z" fill="url(#m${id})"/>` +
+      '<rect x="27" y="42" width="10" height="7" fill="#6d757c"/><path d="M27 44.5 H37 M27 46.5 H37" stroke="#555c62" stroke-width=".8"/>' +
+      `<rect x="24" y="53" width="16" height="8" rx="2" fill="#2a3036"/><circle cx="28.5" cy="57" r="1.4" fill="${eye}"/><rect x="31.5" y="56" width="6" height="2" rx="1" fill="#59626a"/>` +
+      // antenna
+      '<path d="M32 13 V7.5" stroke="#5d656c" stroke-width="2"/>' +
+      `<circle cx="32" cy="6.5" r="5" fill="url(#g${id})"/><circle cx="32" cy="6.5" r="2.3" fill="${eye}"/>` +
+      // head
+      '<rect x="12.5" y="23" width="5" height="10" rx="2" fill="#7c858d"/><rect x="46.5" y="23" width="5" height="10" rx="2" fill="#7c858d"/>' +
+      `<rect x="16" y="12.5" width="32" height="30" rx="8" fill="url(#m${id})"/>` +
+      '<path d="M19 16.5 Q32 13.5 45 16.5" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+      // visor and eyes
+      '<rect x="19.5" y="20" width="25" height="13" rx="5" fill="#161a1e"/>' +
+      `<ellipse cx="32" cy="26.5" rx="13" ry="7" fill="url(#g${id})"/>` +
+      `<rect x="23" y="24.5" width="6" height="4" rx="2" fill="${eye}"/><rect x="35" y="24.5" width="6" height="4" rx="2" fill="${eye}"/>` +
+      '<path d="M21.5 22 Q24 21 26.5 21" stroke="#fff" stroke-opacity=".35" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+      // grille mouth
+      '<g fill="#3d444a"><rect x="25" y="36" width="2.4" height="3.2" rx=".8"/><rect x="28.6" y="36" width="2.4" height="3.2" rx=".8"/><rect x="32.2" y="36" width="2.4" height="3.2" rx=".8"/><rect x="35.8" y="36" width="2.4" height="3.2" rx=".8"/></g></svg>';
+  }
+
   function avatar(o, size) {
     size = size || 64;
+    if (!o || o.placeholder) return placeholder(size);
+    if (o.robot) return robot(o, size);
+    const id = 'a' + (o.id || 'x');
     const skin = o.skin || '#e0b48f', hc = o.hairColor || '#3b2a1e', shirt = o.shirt || '#4a5560';
-    let s = `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">` +
-      `<defs><linearGradient id="bg${o.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.bg}"/><stop offset="1" stop-color="#151515"/></linearGradient></defs>` +
-      `<rect width="64" height="64" fill="url(#bg${o.id})"/>`;
-    if (o.robot) {
-      return s + '<rect x="15" y="13" width="34" height="30" rx="6" fill="#b9c0c7" stroke="#2a2f33" stroke-width="2"/>' +
-        '<rect x="20" y="20" width="24" height="12" rx="3" fill="#1d2226"/>' +
-        `<circle cx="27" cy="26" r="2.6" fill="${o.eye}"/><circle cx="37" cy="26" r="2.6" fill="${o.eye}"/>` +
-        '<path d="M32 13 V7" stroke="#2a2f33" stroke-width="2"/><circle cx="32" cy="6" r="2.5" fill="' + o.eye + '"/>' +
-        '<path d="M26 37 H38" stroke="#2a2f33" stroke-width="2" stroke-linecap="round"/>' +
-        '<rect x="11" y="48" width="42" height="16" rx="5" fill="#8f98a0" stroke="#2a2f33" stroke-width="2"/>' +
-        '<path d="M27 54 l5 -3 l5 3 v4 h-10 z" fill="#2a2f33"/></svg>';
+    const skinD = shade(skin, -0.16), skinDD = shade(skin, -0.3), hcL = shade(hc, 0.28), hcD = shade(hc, -0.25);
+    const brow = shade(hc, -0.15), h = o.hair;
+    let s = `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs>` +
+      `<radialGradient id="bg${id}" cx=".5" cy=".32" r=".85"><stop offset="0" stop-color="${shade(o.bg, 0.22)}"/><stop offset=".7" stop-color="${o.bg}"/><stop offset="1" stop-color="${shade(o.bg, -0.45)}"/></radialGradient>` +
+      `<linearGradient id="sh${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(shirt, 0.12)}"/><stop offset="1" stop-color="${shade(shirt, -0.3)}"/></linearGradient>` +
+      `<linearGradient id="fc${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${skin}"/><stop offset=".72" stop-color="${skin}"/><stop offset="1" stop-color="${skinD}"/></linearGradient>` +
+      `</defs><rect width="64" height="64" fill="url(#bg${id})"/>`;
+
+    // hair that sits behind the head
+    if (h === 'long') s += `<path d="M17.5 50 C13.5 37 14.5 12.5 32 12 C49.5 12.5 50.5 37 46.5 50 C43.5 51.5 40.5 50 40 47 H24 C23.5 50 20.5 51.5 17.5 50 Z" fill="${hcD}"/>`;
+    if (h === 'bun') s += `<circle cx="32" cy="10.5" r="6" fill="${hc}"/><path d="M28 8.5 Q32 6 36 8.5" stroke="${hcL}" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+    if (h === 'curly') s += `<g fill="${hcD}"><circle cx="18.5" cy="33" r="4.5"/><circle cx="45.5" cy="33" r="4.5"/></g>`;
+
+    // shoulders and shirt
+    s += `<path d="M7 64 C8 53 15 48.5 25 47.5 H39 C49 48.5 56 53 57 64 Z" fill="url(#sh${id})"/>`;
+    s += `<path d="M16 52.5 C19 50 22 49 25 48.5" stroke="${shade(shirt, 0.3)}" stroke-opacity=".6" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+    // neck with a shadow under the chin
+    s += `<path d="M26.5 38 H37.5 V47.5 C35.5 50.5 28.5 50.5 26.5 47.5 Z" fill="${skinD}"/>`;
+    s += `<path d="M26.5 41 C29 44 35 44 37.5 41 V38 H26.5 Z" fill="${skinDD}" opacity=".55"/>`;
+    // neckline / collar
+    if (o.collar) s += `<path d="M25 47.5 L32 55 L39 47.5 L36.5 46.5 L32 51 L27.5 46.5 Z" fill="${o.collar}"/><path d="M32 55 V64" stroke="${shade(shirt, -0.35)}" stroke-width="1"/>`;
+    else s += `<path d="M26 47.5 C28 51 36 51 38 47.5" stroke="${shade(shirt, -0.35)}" stroke-width="1.3" fill="none"/>`;
+
+    // ears
+    s += `<ellipse cx="19.6" cy="31" rx="2.6" ry="3.6" fill="${skin}"/><ellipse cx="44.4" cy="31" rx="2.6" ry="3.6" fill="${skinD}"/>` +
+      `<path d="M19.4 29.5 Q18.6 31 19.6 32.6" stroke="${skinDD}" stroke-width=".8" fill="none"/><path d="M44.6 29.5 Q45.4 31 44.4 32.6" stroke="${skinDD}" stroke-width=".8" fill="none"/>`;
+    // head
+    s += `<path d="M32 14.5 C40.8 14.5 44.8 20.5 44.8 29 C44.8 37.8 39.2 44.2 32 44.2 C24.8 44.2 19.2 37.8 19.2 29 C19.2 20.5 23.2 14.5 32 14.5 Z" fill="url(#fc${id})"/>`;
+    // cheeks
+    s += '<ellipse cx="24.8" cy="35.4" rx="2.6" ry="1.6" fill="#e0706a" opacity=".22"/><ellipse cx="39.2" cy="35.4" rx="2.6" ry="1.6" fill="#e0706a" opacity=".22"/>';
+
+    // eyes: white, iris, highlight
+    const eye = (x) => `<ellipse cx="${x}" cy="30.6" rx="2.5" ry="1.85" fill="#fbf8f4"/><circle cx="${x + 0.2}" cy="30.7" r="1.45" fill="#3a2a20"/><circle cx="${x + 0.2}" cy="30.7" r=".7" fill="#120c08"/><circle cx="${x + 0.75}" cy="30.1" r=".45" fill="#fff"/>` +
+      `<path d="M${x - 2.6} 30.2 Q${x} 28.4 ${x + 2.6} 30.2" stroke="${skinDD}" stroke-width=".55" fill="none"/>`;
+    s += eye(26.6) + eye(37.4);
+    // eyebrows
+    s += o.frown
+      ? `<path d="M23.6 26.6 L29.4 27.8 M40.4 26.6 L34.6 27.8" stroke="${brow}" stroke-width="1.5" stroke-linecap="round"/>`
+      : `<path d="M23.8 27.3 Q26.6 25.6 29.4 26.8 M34.6 26.8 Q37.4 25.6 40.2 27.3" stroke="${brow}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    // nose
+    s += `<path d="M32.4 31.5 Q31 34.6 31.4 35.3 Q32.4 35.9 33.6 35.3" stroke="${skinDD}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+
+    // beard (drawn before the mouth so the mouth stays visible)
+    if (o.beard) {
+      s += `<path d="M19.4 30 C19.4 40 25 45.6 32 45.6 C39 45.6 44.6 40 44.6 30 C43.4 35 41 37.4 38 37.2 C36 36.4 34 36.2 32 36.6 C30 36.2 28 36.4 26 37.2 C23 37.4 20.6 35 19.4 30 Z" fill="${hc}"/>` +
+        `<path d="M27 36.9 Q32 35.2 37 36.9 Q32 37.9 27 36.9 Z" fill="${hcD}"/>` +
+        `<ellipse cx="32" cy="39.2" rx="3.6" ry="1.5" fill="${skinD}"/>`;
     }
-    s += `<path d="M8 64 C9 51 19 46 32 46 C45 46 55 51 56 64 Z" fill="${shirt}"/>`;
-    if (o.collar) s += `<path d="M26 47 L32 55 L38 47" fill="none" stroke="${o.collar}" stroke-width="3"/>`;
-    s += `<rect x="27" y="38" width="10" height="10" fill="${skin}"/><ellipse cx="32" cy="29" rx="12" ry="14" fill="${skin}"/>`;
-    const h = o.hair;
-    if (h === 'short') s += `<path d="M20 27 C19 15 26 12 32 12 C40 12 45 16 44 27 C42 20 37 18 32 18 C26 18 22 21 20 27 Z" fill="${hc}"/>`;
-    if (h === 'long') s += `<path d="M19 40 C16 22 22 12 32 12 C42 12 48 22 45 40 L42 40 C43 26 39 20 32 20 C25 20 21 26 22 40 Z" fill="${hc}"/><path d="M21 25 C24 17 40 15 43 25 C38 20 26 20 21 25 Z" fill="${hc}"/>`;
-    if (h === 'bun') s += `<circle cx="32" cy="11" r="5" fill="${hc}"/><path d="M20 27 C19 16 26 13 32 13 C38 13 45 16 44 27 C41 20 37 18 32 18 C27 18 23 20 20 27 Z" fill="${hc}"/>`;
-    if (h === 'curly') s += `<g fill="${hc}"><circle cx="22" cy="21" r="5"/><circle cx="28" cy="15" r="5.5"/><circle cx="36" cy="15" r="5.5"/><circle cx="42" cy="21" r="5"/><circle cx="20" cy="28" r="3.5"/><circle cx="44" cy="28" r="3.5"/></g>`;
-    if (h === 'cap') s += `<path d="M19 24 C19 14 26 11 32 11 C38 11 45 14 45 24 Z" fill="${hc}"/><path d="M19 23 H50 Q50 26 46 26 H19 Z" fill="${hc}" opacity=".8"/>`;
-    if (h === 'bald') s += `<path d="M20 30 C19 26 20 24 21 23 M44 30 C45 26 44 24 43 23" stroke="${hc}" stroke-width="3" fill="none"/>`;
-    s += '<circle cx="27.5" cy="30" r="1.6" fill="#1c1c1c"/><circle cx="36.5" cy="30" r="1.6" fill="#1c1c1c"/>';
-    s += `<path d="M28 37.5 Q32 ${o.frown ? 35.5 : 40} 36 37.5" stroke="#5a2e22" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
-    if (o.beard) s += `<path d="M20.5 31 C21 41 26 45 32 45 C38 45 43 41 43.5 31 C41 38 37 40 32 40 C27 40 23 38 20.5 31 Z" fill="${hc}"/>`;
-    if (o.glasses) s += '<g fill="none" stroke="#1c1c1c" stroke-width="1.6"><rect x="22.5" y="26.5" width="9" height="7" rx="2"/><rect x="32.5" y="26.5" width="9" height="7" rx="2"/><path d="M31.5 29.5 H32.5"/></g>';
+    // mouth
+    s += o.frown
+      ? `<path d="M29 39.6 Q32 38.6 35 39.6" stroke="#7a3a30" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
+      : `<path d="M28.6 38.6 Q32 41.6 35.4 38.6 Q32 39.6 28.6 38.6 Z" fill="#8a3b33" stroke="#7a3a30" stroke-width=".7" stroke-linejoin="round"/>`;
+
+    // hair on top of the head
+    if (h === 'short') s += `<path d="M19 30 C17.8 19 23.6 12.8 32 12.8 C40.6 12.8 46.2 19 45 30 C44.2 25.4 42.4 22.4 40.4 21 C36 23.2 28.8 23 24.2 20.2 C21.6 22.6 19.8 25.8 19 30 Z" fill="${hc}"/>` +
+      `<path d="M25 17 Q31 14.6 38 16.4" stroke="${hcL}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    if (h === 'long') s += `<path d="M18.6 33 C17.4 19.5 23.4 12.4 32 12.4 C40.6 12.4 46.6 19.5 45.4 33 C44.2 26 41.6 21.6 37.2 19.6 C33 23.6 25.6 25 21 26 C19.8 28.2 19 30.4 18.6 33 Z" fill="${hc}"/>` +
+      `<path d="M24.5 16.8 Q31 13.8 38.5 16" stroke="${hcL}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    if (h === 'bun') s += `<path d="M19.4 29 C18.8 19.2 24.4 13.6 32 13.6 C39.6 13.6 45.2 19.2 44.6 29 C43.4 22.6 39 18.8 32 18.8 C25 18.8 20.6 22.6 19.4 29 Z" fill="${hc}"/>` +
+      `<path d="M25 17.4 Q32 15.2 39 17.4" stroke="${hcL}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    if (h === 'curly') s += `<g fill="${hc}"><circle cx="21" cy="24" r="4.6"/><circle cx="24.2" cy="18.2" r="5"/><circle cx="30" cy="14.8" r="5.2"/><circle cx="36.4" cy="15" r="5.2"/><circle cx="41.4" cy="18.8" r="5"/><circle cx="43.6" cy="24.4" r="4.4"/><circle cx="27.4" cy="20.6" r="3.6"/><circle cx="34.8" cy="20.4" r="3.6"/></g>` +
+      `<g fill="${hcL}" opacity=".55"><circle cx="29" cy="13.4" r="1.4"/><circle cx="36" cy="13.6" r="1.2"/><circle cx="23.2" cy="17" r="1.1"/></g>`;
+    if (h === 'cap') s += `<path d="M19.6 30 C19 26 19.6 24 20.6 23 L23 23 C22 25 21.6 27 21.6 30 Z M44.4 30 C45 26 44.4 24 43.4 23 L41 23 C42 25 42.4 27 42.4 30 Z" fill="#5a3a24"/>` +
+      `<path d="M18.8 24.5 C18.8 15 24.6 10.8 32 10.8 C39.4 10.8 45.2 15 45.2 24.5 Z" fill="${hc}"/>` +
+      `<path d="M18.8 24.5 H45.2 V22.6 H18.8 Z" fill="${hcD}"/>` +
+      `<path d="M32 24.5 H50.5 C51.6 24.5 51.6 27.4 49.4 27.6 C44 28 37 27.6 32 26.6 Z" fill="${hcD}"/>` +
+      `<path d="M23 15.6 Q29 12.4 36 13.4" stroke="${hcL}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7"/>` +
+      `<circle cx="32" cy="11" r="1.4" fill="${hcD}"/>`;
+    if (h === 'bald') s += `<path d="M19.6 31 C19 27 19.4 24.4 20.6 22.8 M44.4 31 C45 27 44.6 24.4 43.4 22.8" stroke="${hc}" stroke-width="2.6" fill="none" stroke-linecap="round"/>` +
+      '<path d="M26 17.2 Q30 15.6 34 16.2" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+
+    // glasses
+    if (o.glasses) s += '<g fill="#fff" fill-opacity=".14" stroke="#1d1d1f" stroke-width="1.2"><rect x="22.3" y="27.4" width="8.8" height="6.6" rx="2.8"/><rect x="32.9" y="27.4" width="8.8" height="6.6" rx="2.8"/></g>' +
+      '<path d="M31.1 30 Q32 29.2 32.9 30 M22.3 29.6 L19.8 28.8 M41.7 29.6 L44.2 28.8" stroke="#1d1d1f" stroke-width="1.1" fill="none"/>';
     return s + '</svg>';
   }
 
