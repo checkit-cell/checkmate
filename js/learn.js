@@ -30,7 +30,16 @@
   // =====================================================================
   //  Hub
   // =====================================================================
+  // progress for the Board Vision course lives with the rest of Learn progress (so it syncs too)
+  const vStore = { get: k => done[k], set: (k, v) => { done[k] = v; saveDone(); } };
+  function startVision(id) {
+    mode = 'vision';
+    showView();
+    BoardVision.start(id, { bv, panel: $('lnPanel'), boardEl: $('lnBoard'), store: vStore, back: () => { hubTab = 'vision'; showHub(); } });
+  }
+
   function showHub() {
+    if (mode === 'vision' && window.BoardVision) BoardVision.stop();
     mode = null;
     $('learnHub').classList.remove('hidden');
     $('lessonView').classList.add('hidden');
@@ -48,7 +57,7 @@
           return h('div', { class: 'learn-progress v-panel' }, h('b', {}, `${n} / ${cs.length}`), h('span', {}, 'opening courses learned'),
             h('div', { class: 'bar' }, h('i', { style: { width: (cs.length ? n / cs.length * 100 : 0) + '%' } }))); })())));
     const tabs = h('div', { class: 'v-tabs hub-tabs' },
-      ...[['lessons', 'Lessons'], ['courses', 'Opening courses'], ['openings', 'Opening library'], ['quiz', 'Opening quiz']].map(([id, label]) => {
+      ...[['lessons', 'Lessons'], ['vision', 'Board vision'], ['courses', 'Opening courses'], ['openings', 'Opening library'], ['quiz', 'Opening quiz']].map(([id, label]) => {
         const b = h('button', { class: 'v-tab' + (hubTab === id ? ' on' : ''), onclick: () => { VGUI.UI.click(); hubTab = id; showHub(); } }, label);
         return b;
       }));
@@ -68,6 +77,8 @@
         grid.append(card);
       });
       page.append(grid);
+    } else if (hubTab === 'vision') {
+      if (window.BoardVision) BoardVision.renderHub(page, { store: vStore, start: id => { VGUI.UI.click(); mount(); startVision(id); } });
     } else if (hubTab === 'courses') {
       renderCourseHub(page);
     } else if (hubTab === 'quiz') {
@@ -672,6 +683,7 @@
     if (mode === 'lesson') lessonMove(m, animate);
     else if (mode === 'opening') openingMove(m, animate);
     else if (mode === 'course') courseMove(m, animate);
+    else if (mode === 'vision') BoardVision.onMove(m);
   }
 
   window.LearnPage = {
@@ -680,6 +692,9 @@
       completeAll() { LESSONS.forEach(ch => ch.lessons.forEach(l => { done[l.id] = true; })); saveDone(); if (mounted && !mode) showHub(); },
     },
     show() { mount(); if (!mode) showHub(); else bv.render(); },
+    // leaving the Learn page: a Board Vision drill stops (no voice from another page)
+    leave() { if (mode === 'vision') { BoardVision.stop(); mode = null; } },
+    openVision() { mount(); hubTab = 'vision'; showHub(); },
     hub: showHub,
     openCourse(id) { const c = courseList().find(x => x.id === id); if (c) { mount(); openCourse(c); } },
     openOpeningByName(name) { const l = Openings.library.find(x => x.name === name); if (l) openOpening(l); },

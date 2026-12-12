@@ -680,6 +680,7 @@
     refresh();
     if (animate) animateMove(C.mFrom(m), C.mTo(m));
     soundFor(rec);
+    if (S.blind) { S.lastSan = rec.san; if (mover !== S.player) Speech.say(Speech.sanWords(rec.san)); }
     return rec;
   }
 
@@ -888,6 +889,48 @@
     $('topAvatar').dataset.who = ''; $('bottomAvatar').dataset.who = '';
   }
 
+  // ---------- blindfold games ----------
+  function setBlind(on) {
+    S.blind = on; S.peeks = 0; S.lastSan = null;
+    document.body.classList.toggle('blind-game', on);
+    $('blindBar').classList.toggle('hidden', !on);
+    $('blindMic').classList.toggle('hidden', !Speech.canListen);
+    $('blindNote').textContent = '';
+    $('blindInput').value = '';
+  }
+  // the legal moves with their names, for matching what was typed or said
+  function legalItems() {
+    const pos = S.game.pos, legal = pos.legalMoves();
+    return legal.map(m => ({ m, san: pos.san(m, legal), piece: ' PNBRQK'[pos.board[C.mFrom(m)] & 7], to: C.sqName(C.mTo(m)), uci: C.moveToUci(m) }));
+  }
+  function moveFromText(t) {
+    t = String(t || '').trim();
+    if (!t) return null;
+    const items = legalItems();
+    const clean = x => x.replace(/[+#!?]/g, '').replace(/0/g, 'O');
+    let c = items.filter(i => clean(i.san) === clean(t) || i.uci === t.toLowerCase());
+    if (!c.length) c = items.filter(i => clean(i.san).replace(/x/g, '') === clean(t).replace(/x/g, ''));
+    if (!c.length && /^[kqrn]/.test(t)) c = items.filter(i => clean(i.san).replace(/x/g, '') === (t[0].toUpperCase() + t.slice(1)).replace(/[x+#]/g, ''));
+    if (!c.length && /^b[a-h][1-8]$/.test(t)) c = items.filter(i => i.piece === 'B' && i.to === t.slice(1));
+    if (!c.length) {
+      const sp = Speech.parseMove(t);
+      const hit = Speech.matchMove(sp, items);
+      if (hit === 'ambiguous') return 'ambiguous';
+      if (hit) c = [hit];
+    }
+    if (c.length > 1) { const q = c.filter(i => /=Q/.test(i.san)); if (q.length === 1) c = q; }
+    return c.length === 1 ? c[0].m : c.length > 1 ? 'ambiguous' : null;
+  }
+  function blindPlay(text, alts) {
+    if (!canInteract()) { $('blindNote').textContent = 'Wait for your turn.'; return; }
+    let m = null;
+    for (const t of alts || [text]) { m = moveFromText(t); if (m && m !== 'ambiguous') break; }
+    if (m === 'ambiguous') { $('blindNote').textContent = 'Two pieces can go there. Add the starting file, like Nbd2.'; return; }
+    if (!m) { $('blindNote').textContent = `"${String((alts && alts[0]) || text).slice(0, 30)}" is not a legal move here.`; return; }
+    $('blindInput').value = ''; $('blindNote').textContent = '';
+    playerMove(m, true);
+  }
+
   function startGame(cfg) {
     if (!cfg.online) stopOnline();
     closeWindows();
@@ -917,6 +960,7 @@
     turnStartWall = Date.now();
     S.cfg = cfg;
 
+    setBlind(!!S.assists.blindfold && !cfg.online);
     fillHeader();
     $('headSub').textContent = cfg.online
       ? `Online · You play ${S.player === C.WHITE ? 'White' : 'Black'} · ${tcLabel(S.tcId)} · Casual · Game ${cfg.online}`
@@ -944,6 +988,7 @@
   }
 
   function endGame(st) {
+    if (S.blind) { document.body.classList.remove('blind-game'); $('blindBar').classList.add('hidden'); }
     if (S.online && !st.fromServer && !st.aborted) {
       const res = { winner: st.winner, reason: st.reason };
       Net.finish(S.online.code, res).catch(e => toast(e.message));
@@ -1423,7 +1468,7 @@
   //  New Game window
   // =====================================================================
   function assistsFromSettings() {
-    return { botChat: set('botChat'), evalBar: set('evalBar'), threats: set('threats'), suggest: set('suggest'), feedback: set('feedback'), engine: set('engine'), allowTakebacks: set('allowTakebacks'), allowHints: set('allowHints') };
+    return { botChat: set('botChat'), evalBar: set('evalBar'), threats: set('threats'), suggest: set('suggest'), feedback: set('feedback'), engine: set('engine'), allowTakebacks: set('allowTakebacks'), allowHints: set('allowHints'), blindfold: !!set('blindfold') };
   }
 
   let ngWin = null;
@@ -1695,11 +1740,12 @@
   }
 
   // New game against a bot: everything on one page (opponent, time, colour; extras folded away)
-  function openNewGame(botId) {
+  function openNewGame(botId, preset) {
     if (ngWin) return;
     const d = Object.assign({ botId: botId || set('botId'), elo: set('elo'), color: set('color'), tc: set('tc'), variant: set('variant'), fen: set('fen') }, assistsFromSettings());
     if (!Bots.BOTS.some(b => b.id === d.botId)) d.botId = 'custom';
     if (botId && botId !== 'custom') d.elo = Bots.byId(botId).elo;
+    if (preset) Object.assign(d, preset);
     const currentBot = () => d.botId === 'custom' ? Bots.custom(d.elo) : Bots.byId(d.botId);
 
     const render = body => {
@@ -1776,6 +1822,8 @@
           h('div', { class: 'ng-sub' }, 'Bot'),
           VGUI.checkbox('Realistic thinking time', !!set('realisticTime'), v => Settings.set('realisticTime', v), 'The bot takes as long as a human of its rating would.'),
           cb('botChat', 'Bot chat', 'The bot talks during the game.'),
+          h('div', { class: 'ng-sub' }, 'Blindfold'),
+          cb('blindfold', 'Blindfold game', 'The pieces are invisible. The bot\'s moves are read aloud. Tap squares, type or say your moves; hold Peek to look.'),
           h('div', { class: 'ng-sub' }, 'Assists'),
           h('div', { class: 'ng-assists' },
             cb('evalBar', 'Evaluation bar', 'Live engine evaluation beside the board.'),
@@ -1785,7 +1833,7 @@
             cb('engine', 'Engine', 'Shows the engine\'s evaluation and best move.'),
             cb('allowTakebacks', 'Allow takebacks', 'Taking a move back makes the game unrated.'),
             cb('allowHints', 'Allow hints', 'Using a hint makes the game unrated.'))));
-      if (d.variant !== 'standard') more.open = true;
+      if (d.variant !== 'standard' || (preset && preset.blindfold)) more.open = true;
 
       body.append(h('div', { class: 'ng-page' },
         h('div', { class: 'ng-left' }, list), strip,
@@ -1808,7 +1856,7 @@
           startGame({
             bot, elo: d.botId === 'custom' ? d.elo : bot.elo, player, tc: d.tc, startFen, variant: d.variant, fen: d.fen,
             rated: d.variant === 'standard' && d.botId !== 'custom',
-            assists: { botChat: d.botChat, evalBar: d.evalBar, threats: d.threats, suggest: d.suggest, feedback: d.feedback, engine: d.engine, allowTakebacks: d.allowTakebacks, allowHints: d.allowHints },
+            assists: { botChat: d.botChat, evalBar: d.evalBar, threats: d.threats, suggest: d.suggest, feedback: d.feedback, engine: d.engine, allowTakebacks: d.allowTakebacks, allowHints: d.allowHints, blindfold: !!d.blindfold },
           });
         } },
         { label: 'Cancel', onclick: w => w.close() },
@@ -2006,12 +2054,36 @@
   on('playBotBtn', () => openNewGame());
   on('playOnlineBtn', () => openOnline({ search: ONLINE_TCS.includes(set('onlineTc')) ? set('onlineTc') : '5+0' }));
   on('playFriendBtn', () => openOnline({ tab: 'friend' }));
+  $('blindInput').addEventListener('keydown', e => { if (e.key === 'Enter') blindPlay($('blindInput').value); });
+  on('blindRepeat', () => { if (S.lastSan) Speech.say(Speech.sanWords(S.lastSan)); });
+  on('blindMic', () => {
+    $('blindNote').textContent = 'Listening... say it like "knight to f3".';
+    Speech.listen(alts => blindPlay(alts[0], alts), err => { if (err !== 'nothing') $('blindNote').textContent = err === 'not-allowed' ? 'The microphone is blocked for this site.' : 'I did not catch that.'; else $('blindNote').textContent = ''; });
+  });
+  // Peek: hold to see the pieces (counted)
+  // (the button keeps the press until it is released, so the view changing under the pointer can't end it)
+  const peekOn = e => {
+    if (!S.blind) return;
+    e.preventDefault();
+    try { $('peekBtn').setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    document.body.classList.add('peek'); S.peeks++; $('blindNote').textContent = `Peeks: ${S.peeks}`;
+  };
+  const peekOff = () => document.body.classList.remove('peek');
+  $('peekBtn').addEventListener('pointerdown', peekOn);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => $('peekBtn').addEventListener(ev, peekOff));
+  // keyboard users: Space/Enter shows the pieces for two seconds
+  $('peekBtn').addEventListener('keydown', e => {
+    if ((e.key === ' ' || e.key === 'Enter') && S.blind && !document.body.classList.contains('peek')) {
+      e.preventDefault(); document.body.classList.add('peek'); S.peeks++; $('blindNote').textContent = `Peeks: ${S.peeks}`; setTimeout(peekOff, 2000);
+    }
+  });
   if (/^#join=/.test(location.hash)) setTimeout(() => openOnline({ join: location.hash.slice(6).toUpperCase() }), 600);
   on('continueBtn', continueGame);
   on('optionsBtn', () => Settings.openOptions());
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     VGUI.UI.click();
     if (window.VariantsPage && b.dataset.go !== 'variants') VariantsPage.leave();
+    if (window.LearnPage && b.dataset.go !== 'learn') LearnPage.leave();
     if (b.dataset.go === 'variants') { leaveGame(); window.VariantsPage.show(); return; }
     if (b.dataset.go === 'home') showHome();
     else if (b.dataset.go === 'puzzles') showPuzzles();
@@ -2121,6 +2193,7 @@
   // ---------- bridge for the Puzzles, Learn and Admin pages ----------
   window.App = {
     toast, openOnline,
+    playBlindfold() { showHome(); openNewGame(null, { blindfold: true }); },
     showScreen, setNav, youAvatar,
     openPuzzle(p) { showPuzzles(); window.PuzzlesPage.openPuzzle(p); },
     playLine(line, side) {

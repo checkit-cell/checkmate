@@ -79,7 +79,7 @@
 
       <div class="more-row">
         <button class="more-tile" data-go="puzzles"><b>Puzzles</b><span>Train your tactics</span></button>
-        <button class="more-tile" data-go="learn"><b>Learn</b><span>Rules, tactics, openings</span></button>
+        <button class="more-tile" data-go="learn"><b>Learn</b><span>Lessons, board vision, openings</span></button>
         <button class="more-tile" data-go="variants"><b>Variants</b><span>31 ways to play</span></button>
       </div>
     </section>
@@ -148,6 +148,17 @@
         </div>
         <div class="ph small chat-part">Chat</div>
         <div class="chat v-inset chat-part" id="chat"></div>
+        <div class="blind-bar v-inset hidden" id="blindBar">
+          <div class="blind-row">
+            <input class="v-input" id="blindInput" placeholder="Your move: Nf3, e4, O-O" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button class="v-btn" id="blindMic" title="Say your move">Say</button>
+          </div>
+          <div class="blind-row">
+            <button class="v-btn" id="peekBtn" title="Hold to see the pieces">Peek</button>
+            <button class="v-btn" id="blindRepeat">Repeat last move</button>
+            <span class="blind-note" id="blindNote"></span>
+          </div>
+        </div>
         <div class="btn-grid" id="liveButtons">
           <button class="v-btn" id="undoBtn">Takeback</button>
           <button class="v-btn" id="hintBtn">Hint</button>
@@ -235,11 +246,13 @@
   <script src="js/puzzles-data.js"></script>
   <script src="js/account.js"></script>
   <script src="js/net.js"></script>
+  <script src="js/speech.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/thinktime.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/puzzles.js"></script>
   <script src="js/learn.js"></script>
+  <script src="js/vision.js"></script>
   <script src="js/variants/vcore.js"></script>
   <script src="js/variants/vinfo.js"></script>
   <script src="js/variants/vpieces.js"></script>

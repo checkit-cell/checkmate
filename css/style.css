@@ -1036,3 +1036,78 @@ button, .v-btn, .v-list-row, .tc-chip, .mode-bot, a, select, input, label { touc
 /* ---- touch: your own pieces are grabbed, everything else on the board scrolls the page ---- */
 [data-me="w"] .piece[class*="pc-w"], [data-me="b"] .piece[class*="pc-b"] { touch-action: none; }
 body.touch-drag .sq.hover { box-shadow: inset 0 0 0 4px var(--accent); }
+
+/* ==========================================================================
+   Board Vision course (Learn) and blindfold games
+   ========================================================================== */
+.bv.vz-nocoords .coord { display: none; }
+.bv.vz-dimcoords .coord { opacity: .35; }
+.bv.vz-hide .piece { visibility: hidden; }
+.bv.vz-mono .sq.light, .bv.vz-mono .sq.dark { background: #4b4f4c; }
+.vz-label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; pointer-events: none; padding: 1px 5px; border-radius: 3px;
+  font: bold max(11px, calc(var(--size) / 34)) var(--mono); background: rgba(10, 10, 10, .78); color: #fff; }
+.vz-label.good { box-shadow: 0 0 0 2px #7fd36a; }
+.vz-label.bad { box-shadow: 0 0 0 2px #ff7a6b; }
+.vz-prompt { padding: 12px; text-align: center; position: relative; overflow: visible; }
+.vz-big { font: 600 clamp(34px, 6vw, 52px)/1.05 var(--mono); color: var(--bright); letter-spacing: .04em; }
+.vz-big.vz-q { font: 600 20px/1.3 var(--font); letter-spacing: 0; }
+.vz-sub { color: var(--dim); margin-top: 6px; }
+.vz-say { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 6px; background: var(--well); border: 1px solid var(--line); cursor: pointer; }
+.vz-say svg, .vz-mic svg { width: 100%; height: 100%; fill: var(--accent); stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; }
+.vz-feedback { min-height: 20px; padding: 4px 2px; line-height: 1.45; }
+.vz-feedback.good b { color: #b7f0a6; }
+.vz-feedback.bad b { color: #ff8a7e; }
+.vz-pad { display: flex; flex-direction: column; gap: 5px; }
+.vz-answer { text-align: center; font: 600 22px var(--mono); color: var(--accent); letter-spacing: .2em; }
+.vz-keys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.vz-key { padding: 9px 0; font: 600 15px var(--mono); min-width: 0; }
+.vz-key.on, .vz-pc.on { border-color: var(--accent); background: rgba(240, 160, 40, .2); color: var(--bright); }
+.vz-pieces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.vz-pc { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0; min-width: 0; font-size: 10px; }
+.vz-pc img { width: 30px; height: 30px; }
+.vz-typerow { display: flex; gap: 6px; margin-top: 4px; }
+.vz-typerow .v-input { flex: 1; min-width: 0; font-family: var(--mono); }
+.vz-mic { display: flex; align-items: center; gap: 5px; padding: 4px 10px; }
+.vz-mic svg { width: 18px; height: 18px; fill: none; }
+.vz-mic.on { border-color: #ff7a6b; background: rgba(255, 90, 78, .2); }
+.vz-row2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vz-lightdark .v-btn { padding: 16px 0; font-size: 17px; }
+.vz-light { background: #d9dcd6 !important; color: #222 !important; }
+.vz-dark { background: #3b403d !important; color: #eee !important; }
+.vz-end { padding: 14px; text-align: center; overflow: visible; }
+.vz-end-stars .vz-stars i { font-size: 34px; }
+.vz-end-row { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+.vz-end-row b { font: 300 28px var(--display); color: var(--bright); }
+.vz-end-row span { color: var(--dim); }
+.vz-stars { display: inline-flex; gap: 1px; margin-left: 8px; }
+.vz-stars i { font-style: normal; color: #4a4a4a; font-size: 15px; line-height: 1; }
+.vz-stars i.on { color: var(--accent); }
+/* hub */
+.vz-hub-head { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; align-items: start; margin-bottom: 12px; }
+.vz-lead { margin: 0 0 8px; font-size: 13px; line-height: 1.55; max-width: 720px; }
+.vz-lead b { color: var(--bright); }
+.vz-opts { display: flex; flex-direction: column; gap: 4px; }
+.vz-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.vz-level { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; overflow: visible; }
+.vz-level.done { border-color: rgba(127, 211, 106, .45); }
+.vz-level.vz-final { border-color: var(--accent); }
+.vz-num { font: 300 24px var(--display); color: var(--accent); }
+.vz-title { font-weight: bold; color: var(--bright); font-size: 14px; display: flex; align-items: center; }
+.vz-stat { color: var(--dim); font-size: 11px; margin-top: 3px; }
+.vz-foot { margin-top: 12px; }
+@media (max-width: 760px) {
+  .vz-hub-head { grid-template-columns: 1fr; }
+  .vz-level { grid-template-columns: 30px minmax(0, 1fr); }
+  .vz-level > .v-btn { grid-column: 1 / -1; }
+  .vz-big { font-size: 34px; }
+  .vz-key { padding: 11px 0; }
+}
+/* blindfold game: the main board's pieces are invisible until you peek or the game ends */
+body.blind-game:not(.peek) #board .piece { opacity: 0; }
+body.blind-game:not(.peek) .piece.dragging { opacity: .55; }
+.blind-bar { padding: 8px; display: flex; flex-direction: column; gap: 6px; overflow: visible; }
+.blind-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.blind-row .v-input { flex: 1; min-width: 0; font-family: var(--mono); }
+.blind-note { color: var(--dim); font-size: 12px; }
+#peekBtn { touch-action: none; user-select: none; }
+@media (max-width: 760px) { #gameScreen #blindBar { order: 2; } }

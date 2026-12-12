@@ -41,7 +41,7 @@
     showRatings: true, showMaterial: true, timestamps: true, classify: true, postGame: true,
     sound: true, uiSounds: true, volume: 70,
     botId: 'marcus', elo: 1200, color: 'w', tc: 'none', variant: 'standard', fen: '',
-    botChat: true, evalBar: false, threats: false, suggest: false, feedback: true, engine: false, allowTakebacks: true, allowHints: true,
+    botChat: true, evalBar: false, threats: false, suggest: false, feedback: true, engine: false, allowTakebacks: true, allowHints: true, blindfold: false,
   };
 
   const KEY = 'checkmate.settings.v4';

@@ -170,3 +170,15 @@ NEW IN v1.0 — ONLINE PLAY
 - Only online play and cloud save use Firebase. Bots, puzzles, Learn, variants and
   review run in the browser, so the free daily limits can never affect them.
 - Test online play without Firebase: open index.html#localnet in two tabs.
+
+NEW IN v1.1 — BOARD VISION AND BLINDFOLD
+- Learn > Board vision: a course for learning the coordinates until square names
+  and called moves are instant, from both sides of the board. Nine levels:
+  Meet the board, Find the square, Name the square, Black's view, Light or dark?,
+  Call the move, Play the call, Blindfold memory, and a Blindfold game.
+- Squares and moves are read aloud (browser speech). "Call the move" and blindfold
+  games also accept spoken moves where the browser supports speech recognition.
+- Blindfold games: Play a bot > More options > Blindfold game. Pieces are invisible,
+  the bot's moves are read aloud, type/say/tap your moves, hold Peek to look.
+- Also in v1.1: new home screen, one-page bot setup, faster rendering (pre-drawn
+  background), better touch controls on phones.
