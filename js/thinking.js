@@ -31,7 +31,7 @@
     { id: 'safe', n: 4, title: 'Safe or blunder?', kind: 'safe', rounds: 12, fast: 9000, blurb: 'A move is shown with an arrow. Is it safe? The blunders are real mistakes from real games.' },
     { id: 'spot', n: 5, title: 'Spot the chance', kind: 'spot', rounds: 10, fast: 20000, blurb: 'Scan your checks, captures and threats, and find the move that wins.' },
     { id: 'plan', n: 6, title: 'After the opening', kind: 'lesson', blurb: 'What to do when the pieces are out and you don\'t know what comes next.' },
-    { id: 'worst', n: 7, title: 'Your worst piece', kind: 'worst', rounds: 10, fast: 15000, blurb: 'Find your least active piece and give it a better square. The simplest plan in chess.' },
+    { id: 'worst', n: 7, title: 'Your worst piece', kind: 'worst', rounds: 10, fast: 15000, blurb: 'Find your least active piece, then improve it: a better square, or a move that frees it. The simplest plan in chess.' },
   ];
   const LEVEL = Object.fromEntries(LEVELS.map(l => [l.id, l]));
 
@@ -240,7 +240,7 @@
       { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', cap: 'A typical position after the opening. No tactics, nothing hanging. What now? Go through the checklist.', h: 'Feeling lost is normal', p: ['After the opening, the position stops telling you what to do. That is when players drift, move pieces back and forth, and lose material. The fix is a <b>short checklist</b> to go through when nothing is happening.'] },
       { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', arrows: [['e1', 'g1', 'green']], tags: { g1: ['castle', 'good'] }, cap: 'White\'s king is still in the center. Step 1: castle.', h: '1. Safety first', p: ['Is your king safe? <b>Castle</b> if you have not. Run the blunder check: is anything loose? Fix that before anything else. A plan is worthless if you hang a piece on the way.'] },
       { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6', arrows: [['c1', 'd2', 'green'], ['d1', 'e2', 'green']], marks: { a1: 'hint', f1: 'hint' }, tags: { a1: ['rook', 'info'], f1: ['rook', 'info'] }, cap: 'The c1 bishop and the queen stand between the rooks. Move them and the rooks connect.', h: '2. Finish developing, connect the rooks', p: ['Are all your pieces off the back rank? Are your rooks connected (nothing between them)? Bring out the last minor piece and the queen a step forward so the rooks see each other.'] },
-      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6', arrows: [['b2', 'b3', 'green'], ['c1', 'b2', 'green']], marks: { c1: 'bad' }, tags: { c1: ['worst', 'bad'] }, cap: 'The c1 bishop is White\'s worst piece: blocked by its own e3 pawn. b3 and Bb2 put it on the long diagonal.', h: '3. Improve your worst piece', p: ['Find the piece doing the least: a bishop blocked by its own pawns, a knight on the edge, a rook still in the corner. <b>Give it a better square</b>. This is the simplest plan in chess and it is almost never wrong. Drill 7 trains it.'] },
+      { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6', arrows: [['b2', 'b3', 'green'], ['c1', 'b2', 'green']], marks: { c1: 'bad' }, tags: { c1: ['worst', 'bad'] }, cap: 'The c1 bishop is White\'s worst piece: blocked by its own e3 pawn. b3 and Bb2 put it on the long diagonal.', h: '3. Improve your worst piece', p: ['Find the piece doing the least: a bishop blocked by its own pawns, a knight on the edge, a rook still in the corner. <b>Give it a better square</b>, or if it can\'t move yet, <b>free it</b>: push the pawn that blocks it, castle, or move the piece in its way. This is the simplest plan in chess and it is almost never wrong. Drill 7 trains it.'] },
       { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6 b3 Bb7 Bb2 Rc8', arrows: [['a1', 'c1', 'green'], ['c8', 'c3', 'orange']], tags: { c4: ['half-open', 'info'] }, cap: 'The c-file has no white pawn: it is half-open. Black already put a rook there; White answers with Rc1.', h: '4. Rooks on open files', p: ['A file with no pawns on it is a highway for rooks. Put a rook on an open file (or a half-open one, with only an enemy pawn) and later invade on the 7th rank.'] },
       { fen: 'r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2NBPN2/PP3PPP/R1BQK2R w KQ - 0 1', moves: 'O-O b6 b3 Bb7 Bb2 Rc8', arrows: [['e3', 'e4', 'green'], ['d3', 'h7', 'green']], tags: { e4: ['break', 'good'], h7: ['target', 'bad'] }, cap: 'Target: h7, next to Black\'s king (the d3 bishop aims there). Pawn break: e3–e4 hits d5 and opens lines for the pieces.', h: '5. Find a target, and a pawn break', p: ['What in the enemy camp is weak? A loose piece, a pawn that can\'t be defended by other pawns, a king with few defenders. Aim pieces at it.',
         'A <b>pawn break</b> is a pawn move that attacks the enemy pawn chain and opens lines for your pieces. Typically on the side where you have more space.'] },
@@ -478,102 +478,163 @@
     if (reply && after.board[C.mTo(reply)] && ((after.board[C.mTo(reply)] >> 3) & 1) === me) {
       const tq = C.mTo(reply), what = `${pieceAt(after, tq)} on ${sqName(tq)}`;
       // was it already attacked before this move?
+      // was it really losable before the move? (opponent with a free move wins material by taking there)
       const q = passMove(pos);
-      const already = q && q.legalMoves().some(m2 => C.mTo(m2) === tq && pos.board[C.mFrom(m2)] === after.board[C.mFrom(reply)]);
-      return already
-        ? `<b>Your ${what} was already under attack</b>, and this move doesn't help it. They answer <b>${replySan}</b>. Before improving a piece, check what of yours is loose.`
+      let already = false;
+      if (q) { const t = evalFor(q, 150); already = t.best && C.mTo(t.best) === tq && -t.score < base.score - 80; }
+      if (already) return `<b>Your ${what} was already hanging</b>, and this move doesn't help it. They answer <b>${replySan}</b>. Before improving a piece, check what of yours is loose.`;
+      const movedWasDefender = C.mFrom(mv) !== tq && pos.board[tq];
+      return movedWasDefender
+        ? `<b>This move takes away the protection of your ${what}.</b> They answer <b>${replySan}</b>. Before moving a piece or pawn, check what it was defending.`
         : `<b>This move leaves your ${what} unprotected.</b> They answer <b>${replySan}</b>.`;
     }
     return `<b>This move allows ${replySan || 'a strong reply'}.</b> Run the blunder check before moving.`;
   }
 
   // ---------------------------------------------------------------- 7. your worst piece
-  function mobility(pos, s) {
-    const t = pos.board[s] & 7;
-    if (!MAXMOB[t]) return null;
-    const n = pos.legalMoves().filter(m => C.mFrom(m) === s).length;
-    return n / MAXMOB[t];
+  // Round flow: (1) tap your least active piece, (2) improve it, either by moving it to a better square
+  // or by a move that frees it (a pawn push that opens its diagonal, castling, moving a piece out of
+  // its way). Positions are real-game middlegame positions that are quiet (nothing hanging, no tactic)
+  // and where the worst piece CAN be improved by a safe move. That is checked before the position is shown.
+  const squaresOf = (pos, s) => pos.legalMoves().filter(m => C.mFrom(m) === s).length;
+  function myPieces(pos) {
+    return Array.from(pos.board).map((p, s) => (p && ((p >> 3) & 1) === pos.turn && MAXMOB[p & 7] ? s : -1)).filter(s => s >= 0);
   }
-  // "improve your worst piece" only makes sense in a quiet position: nothing of yours hanging,
-  // no tactic waiting for either side, and no big material imbalance. Real-game positions from the
-  // puzzle set are tested with the engine until one passes (the last candidate is used as a fallback).
+  // how many squares the piece on `sq` can reach after move m (counted with us to move again)
+  function squaresAfter(pos, m, sq) {
+    const after = new C.Position(pos.fen()); after.make(m);
+    const q = passMove(after);
+    if (!q) return null;
+    const at = C.mFrom(m) === sq ? C.mTo(m) : sq;
+    if (!q.board[at]) return null;                 // the piece was captured or moved away
+    return squaresOf(q, at);
+  }
+  // all moves that give the piece on `sq` at least 2 more squares, best first
+  function improvingMoves(pos, sq) {
+    const now0 = squaresOf(pos, sq);
+    const out = [];
+    for (const m of pos.legalMoves()) {
+      const n = squaresAfter(pos, m, sq);
+      if (n != null && n - now0 >= 2) out.push({ m, from: now0, to: n, gain: n - now0, self: C.mFrom(m) === sq });
+    }
+    return out.sort((a, b) => b.gain - a.gain);
+  }
   function quietPosition() {
-    let fallback = null;
-    for (let t = 0; t < 14; t++) {
+    for (let t = 0; t < 24; t++) {
       const x = puzzlePositions(o => {
         const pos = o.p0;
-        if (pos.inCheck() || pos.board.filter(Boolean).length < 18) return false;
-        const mine = Array.from(pos.board).map((p, s) => (p && ((p >> 3) & 1) === pos.turn && MAXMOB[p & 7] ? s : -1)).filter(s => s >= 0);
-        return mine.length >= 3;
+        const moveNo = +(pos.fen().split(' ')[5] || 1);
+        return moveNo >= 10 && !pos.inCheck() && pos.board.filter(Boolean).length >= 16 && myPieces(pos).length >= 3;
       });
       if (!x) continue;
       const pos = x.p0;
-      fallback = fallback || pos;
+      const pieces = myPieces(pos);
+      const mob = Object.fromEntries(pieces.map(q => [q, squaresOf(pos, q) / MAXMOB[pos.board[q] & 7]]));
+      const low = Math.min(...pieces.map(q => mob[q]));
+      const worst = pieces.filter(q => mob[q] <= low + 0.001);
+      // cheap test first: some move must free one of the worst pieces
+      const cands = worst.map(q => ({ q, list: improvingMoves(pos, q) })).filter(c => c.list.length);
+      if (!cands.length) continue;
+      // then the engine: quiet position, and at least one improving move that is safe
       const base = evalFor(pos, 130);
-      if (Math.abs(base.score) > 250) continue;                          // already lopsided
-      if (base.best && pos.board[C.mTo(base.best)] && base.score > 120) continue;   // a winning capture is on: that's a tactic, not a quiet position
-      const q = passMove(pos);                                            // what would the opponent do with a free move?
-      if (!q) continue;
-      const threat = evalFor(q, 130);                                     // opponent's view
-      if (-threat.score < base.score - 120) continue;                     // passing loses material: something is hanging
-      return pos;
+      if (Math.abs(base.score) > 250) continue;
+      if (base.best && pos.board[C.mTo(base.best)] && base.score > 120) continue;
+      const pq = passMove(pos);
+      if (!pq || -evalFor(pq, 140).score < base.score - 70) continue;          // nothing of ours may be hanging
+      for (const c of cands) {
+        const safe = [];
+        for (const im of c.list.slice(0, 6)) {
+          const r = moveLoss(pos, im.m, base);
+          if (r.loss <= 90) safe.push(im);
+          if (safe.length >= 3) break;
+        }
+        if (safe.length) return { pos, pieces, mob, low, worst, target: c.q, good: safe, base };
+      }
     }
-    return fallback || new C.Position();
+    return null;
   }
 
   function worstQ() {
-    panelTop('Which is your least active piece?', 'Finding a quiet position from a real game...');
-    later(() => worstStart(quietPosition()));
+    panelTop('Which is your least active piece?', 'Finding a middlegame position from a real game...');
+    later(() => {
+      const w = quietPosition();
+      if (!w) { feedback(null, 'Could not find a suitable position. Try again.'); return nextBtn('Try again'); }
+      worstStart(w);
+    });
   }
-  function worstStart(pos) {
+  function worstStart(w) {
     if (!V) return;
-    const me = pos.turn;
-    const pieces = Array.from(pos.board).map((p, s) => (p && ((p >> 3) & 1) === me && MAXMOB[p & 7] ? s : -1)).filter(s => s >= 0);
-    const mob = Object.fromEntries(pieces.map(s => [s, mobility(pos, s)]));
-    const low = Math.min(...pieces.map(s => mob[s]));
+    const { pos, pieces, mob, low, base } = w, me = pos.turn;
+    V.w = w;
+    const cnt = q => squaresOf(pos, q);
+    const nameOf = q => `${PNAME[pos.board[q] & 7]} on ${sqName(q)}`;
     show(pos, { flipped: me === C.BLACK });
-    const p = panelTop('Which is your least active piece?', `You are ${me ? 'Black' : 'White'}. Not counting pawns and the king, which piece is doing the least? (Hint: count the squares it can move to.)`);
+    panelTop('Which is your least active piece?', `You are ${me ? 'Black' : 'White'}. Not counting pawns and the king, which piece is doing the least? Count the squares each one can move to.`);
     V.t0 = now();
     V.onTap = s => {
       if (!pieces.includes(s)) return;
       V.onTap = null;
       const ok = mob[s] <= low + 0.12;
       score(ok);
-      const worst = pieces.filter(q => mob[q] <= low + 0.001);
-      const m = {}; worst.forEach(q => { m[q] = 'good'; }); if (!ok) m[s] = 'bad';
-      ctx.bv.marks(m);
-      const nameOf = q => `${PNAME[pos.board[q] & 7]} on ${sqName(q)}`;
-      const target = ok ? s : worst[0];
-      V.target = target;
-      const moves = pos.legalMoves().filter(mm => C.mFrom(mm) === target);
-      feedback(ok, (ok ? `<b>Yes:</b> the ${nameOf(s)} can only reach ${Math.round(mob[s] * MAXMOB[pos.board[s] & 7])} squares.` : `<b>Not the worst.</b> The ${nameOf(target)} is doing less (${Math.round(mob[target] * MAXMOB[pos.board[target] & 7])} squares).`) +
-        (moves.length ? ' Now move it to a better square.' : ' It can\'t move at all right now: free it by moving a pawn or piece out of its way.'));
-      if (!moves.length) { endPosition(); nextBtn(); return; }
-      // part 2: improve it
+      // which piece do we improve? the player's pick if it is one of the worst and can be improved
+      let target = w.target, good = w.good;
+      if (ok && s !== target) {
+        const mine = improvingMoves(pos, s);
+        if (mine.length) { target = s; good = mine.slice(0, 3); }
+      }
+      V.target = target; V.good = good;
+      const marks = {}; w.worst.forEach(q => { marks[q] = 'good'; }); if (!ok) marks[s] = 'bad';
+      ctx.bv.marks(marks);
+      feedback(ok, (ok ? `<b>Yes.</b> The ${nameOf(s)} can only move to ${cnt(s)} square${cnt(s) === 1 ? '' : 's'}.`
+        : `<b>Not quite.</b> The ${nameOf(target)} is doing less: it can only move to ${cnt(target)} square${cnt(target) === 1 ? '' : 's'}.`) +
+        ` <br><br><b>Now improve the ${nameOf(target)}.</b> Move it to a better square, <i>or</i> make a move that frees it: push a pawn out of its way, castle, or move a piece that blocks it.`);
+      // part 2: improve it (any of our moves is allowed)
       show(pos, { flipped: me === C.BLACK, interactive: me, marks: { [target]: 'hint' } });
+      const hintBtn = VGUI.button('Hint', () => {
+        const im = good[0];
+        feedback(null, im.self ? `Hint: the ${nameOf(target)} itself has a better square.` : `Hint: something is in the ${PNAME[pos.board[target] & 7]}'s way. Which pawn or piece could move?`);
+      });
+      ctx.panel.append(hintBtn);
       V.t0 = now();
       V.onMove = mv => {
-        if (C.mFrom(mv) !== target) { feedback(false, `Move the ${nameOf(target)}: that's the one to improve.`); show(pos, { flipped: me === C.BLACK, interactive: me, marks: { [target]: 'hint' } }); return; }
-        V.onMove = null;
+        V.onMove = null; hintBtn.remove();
         const after = new C.Position(pos.fen()); after.make(mv);
         show(after, { flipped: me === C.BLACK, lastMove: [C.mFrom(mv), C.mTo(mv)] });
-        busy('Checking the new square...');
+        busy('Checking...');
         later(() => {
-          // count its moves from the new square (as if it were our move again)
-          const q = passMove(after);
-          const newMob = q ? mobility(q, C.mTo(mv)) : mob[target];
-          const base = evalFor(pos, 160);
+          const before = cnt(target);
+          const n = squaresAfter(pos, mv, target);
           const r = moveLoss(pos, mv, base);
-          const okMove = newMob > mob[target] && r.loss <= 120;
+          const gain = n == null ? 0 : n - before;
+          const okMove = gain >= 1 && r.loss <= 120;
+          const small = okMove && gain === 1 && good[0].gain > 1;
           score(okMove);
-          const bestOfPiece = base.best && C.mFrom(base.best) === target ? san(pos, base.best) : null;
+          const pname = PNAME[pos.board[target] & 7];
+          const explain = im => {
+            const sanM = san(pos, im.m);
+            if (im.self) return `<b>${sanM}</b>: the ${pname} goes from ${sqName(target)} to ${sqName(C.mTo(im.m))} and reaches ${im.to} squares instead of ${im.from}.`;
+            if (C.mFlags(im.m) & C.F_CASTLE) return `<b>${sanM}</b>: castling brings the ${pname} towards the center (${im.from} → ${im.to} squares).`;
+            return `<b>${sanM}</b>: moves the ${PNAME[pos.board[C.mFrom(im.m)] & 7]} on ${sqName(C.mFrom(im.m))} out of the way, so your ${pname} on ${sqName(target)} goes from ${im.from} to ${im.to} squares.`;
+          };
           let txt;
-          if (okMove) txt = `<b>Better.</b> From ${sqName(C.mTo(mv))} it reaches ${Math.round(newMob * MAXMOB[pos.board[target] & 7])} squares instead of ${Math.round(mob[target] * MAXMOB[pos.board[target] & 7])}.`;
-          else if (r.loss > 120) txt = whyBad(pos, mv, after, r, base);
-          else txt = `<b>Not much better.</b> Look for a square where it controls more of the board.`;
-          if (!okMove && bestOfPiece) txt += ` For example <b>${bestOfPiece}</b>.`;
+          if (small) {
+            txt = `<b>That helps a little</b> (${before} → ${n} squares), but you can do more.`;
+          } else if (okMove) {
+            txt = C.mFrom(mv) === target
+              ? `<b>Better.</b> On ${sqName(C.mTo(mv))} the ${pname} reaches ${n} squares instead of ${before}.`
+              : `<b>Nice, that frees it.</b> The ${pname} on ${sqName(target)} now reaches ${n} squares instead of ${before}.`;
+          } else if (r.loss > 120) {
+            txt = whyBad(pos, mv, after, r, base);
+          } else {
+            txt = `<b>That doesn't help the ${pname} much</b> (${before} → ${n == null ? before : n} squares).`;
+          }
+          if (!okMove || C.mFrom(mv) !== C.mFrom(good[0].m) || C.mTo(mv) !== C.mTo(good[0].m)) {
+            const show3 = good.filter(im => im.m !== mv).slice(0, okMove && !small ? 1 : 3);
+            if (show3.length) txt += `<br><br>${okMove && !small ? 'Another good option' : 'Moves that do more'}:<br>` + show3.map(explain).join('<br>');
+            ctx.bv.arrows(show3.map(im => [C.mFrom(im.m), C.mTo(im.m), 'green']).concat(!okMove && r.loss > 120 && r.reply ? [[C.mFrom(r.reply), C.mTo(r.reply), 'red']] : []));
+            if (show3.length) ctx.bv.marks({ [C.mFrom(mv) === target ? C.mTo(mv) : target]: 'hint' });
+          }
           feedback(okMove, txt);
-          if (!okMove && r.reply && r.loss > 120) ctx.bv.arrows([[C.mFrom(r.reply), C.mTo(r.reply), 'red']]);
           endPosition(); nextBtn();
         });
       };
@@ -584,6 +645,7 @@
 
   window.ThinkCourse = { LEVELS, renderHub, helpers: { puzzlePositions, passMove, evalFor, moveLoss }, start: (id, c) => start(id, c), stop, onMove, active: () => !!V,
     _tap: q => { if (V && V.onTap) V.onTap(q); }, _target: () => (V ? V.target : -1),
+    _worst: () => (V && V.w ? { worst: V.w.worst, fen: V.w.pos.fen(), good: (V.good || V.w.good).map(x => C.moveToUci(x.m)) } : null),
     debug: () => (V ? { fen: ctx.bv.pos && ctx.bv.pos.fen ? ctx.bv.pos.fen() : null, kind: V.lv.kind, i: V.i, ok: V.ok, results: V.results.length, tap: !!V.onTap, move: !!V.onMove, locked: V.locked,
       fen: ctx.bv.pos && ctx.bv.pos.fen ? ctx.bv.pos.fen() : null, flipped: ctx.bv.flipped } : null) };
 })();
