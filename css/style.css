@@ -58,10 +58,22 @@ body[data-backdrop="moving"] .bd-board { animation: drift 60s ease-in-out infini
   from { transform: rotateX(62deg) rotateZ(-24deg) translateY(0); }
   to { transform: rotateX(60deg) rotateZ(-14deg) translateY(-6vmin); }
 }
+@media (prefers-reduced-motion: reduce) { body[data-backdrop="moving"] .bd-board { animation: none; } }
 .bd-light { position: absolute; inset: 0; background: radial-gradient(ellipse at 72% 28%, rgba(255, 220, 170, .12), transparent 55%), linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, .55)); }
 .bd-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, .8) 100%); }
 body[data-backdrop="plain"] .bd-scene, body[data-backdrop="plain"] .bd-light { display: none; }
 body.in-game .bd-board { filter: blur(4px) brightness(.35) saturate(.4); }
+/* Default: the same scene, pre-rendered into a picture (img/), so the browser never has to re-blur it.
+   The live 3D version above is only used for the "slowly moving" option. */
+.bd-img { position: absolute; inset: 0; background: #0d0e0d url(../img/bg.jpg) center / cover no-repeat; }
+body.in-game .bd-img { background-image: url(../img/bg-game.jpg); }
+@media (max-aspect-ratio: 3/4) {
+  .bd-img { background-image: url(../img/bg-tall.jpg); }
+  body.in-game .bd-img { background-image: url(../img/bg-tall-game.jpg); }
+}
+body:not([data-backdrop="moving"]) .bd-scene, body:not([data-backdrop="moving"]) .bd-light { display: none; }
+body[data-backdrop="still"] .bd-vignette { display: none; }
+body[data-backdrop="moving"] .bd-img, body[data-backdrop="plain"] .bd-img { display: none; }
 
 /* ==========================================================================
    Window chrome (frames, tabs, controls)
@@ -177,18 +189,31 @@ body:not(.solid) .v-page { background: #353535; }
 img.mini { width: 26px; height: 26px; vertical-align: middle; }
 
 /* new game window */
-.ng-opp { display: grid; grid-template-columns: minmax(200px, 1fr) 250px; gap: 14px; height: 350px; }
-.ng-opp .v-list { height: 100%; }
-.ng-card { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.ng-page { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; height: min(460px, calc(var(--vh) - 190px)); }
+.ng-left { min-height: 0; display: flex; }
+.ng-left .v-list { flex: 1; height: 100%; }
+.ng-li-name { display: block; color: var(--bright); font-weight: normal; }
+.ng-li-sub { display: block; color: var(--dim); font-size: 11px; line-height: 1.2; }
+.ng-right { overflow-y: auto; min-height: 0; padding-right: 4px; display: flex; flex-direction: column; gap: 6px; }
+.ng-card { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .ng-portrait { display: flex; gap: 12px; align-items: center; }
 .ng-portrait svg { border: 1px solid var(--line); flex: none; }
-.ng-name { font-size: 15px; font-weight: bold; color: var(--bright); }
+.ng-name { font-size: 16px; font-weight: bold; color: var(--bright); }
 .ng-title { color: var(--accent); }
 .ng-blurb { color: var(--text); }
-.speech { background: var(--well); border: 1px solid var(--line); padding: 7px 9px; font-style: italic; color: var(--text); }
-.list-ava, .list-ava svg { width: 24px; height: 24px; display: block; }
-.color-btn { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.color-btn img { width: 22px; height: 22px; }
+.ng-custom { display: flex; flex-direction: column; gap: 4px; }
+.ng-sub { color: var(--dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; }
+.ng-tc { display: flex; flex-direction: column; gap: 4px; }
+.ng-tcrow { display: flex; align-items: center; gap: 8px; }
+.ng-tclabel { width: 46px; flex: none; color: var(--dim); font-size: 12px; }
+.ng-tcrow .v-radios { flex-wrap: wrap; }
+.ng-more { margin-top: 8px; border: 1px solid var(--line); background: var(--well); }
+.ng-more summary { cursor: pointer; padding: 8px 10px; color: var(--bright); list-style: none; display: flex; align-items: baseline; gap: 8px; }
+.ng-more summary::-webkit-details-marker { display: none; }
+.ng-more summary::before { content: '\25B8'; color: var(--accent); }
+.ng-more[open] summary::before { content: '\25BE'; }
+.ng-more summary small { color: var(--dim); }
+.ng-more-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 4px; }
 .ng-assists { columns: 2; column-gap: 24px; }
 .ng-assists .v-check { break-inside: avoid; }
 
@@ -233,12 +258,43 @@ body.solid .topbar { background: #262626; }
 .hero-kicker { color: var(--accent); font-weight: bold; letter-spacing: .3em; font-size: 11px; margin-bottom: 12px; }
 .hero h1 { font: 300 clamp(28px, 4.4vw, 52px)/1.12 var(--display); color: var(--bright); margin: 0 0 14px; text-shadow: 0 2px 18px rgba(0, 0, 0, .8); }
 .hero-text { font-size: 14px; max-width: 560px; color: var(--text); margin: 0 0 22px; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
-.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
-.quick { padding: 12px 14px 14px; max-width: 620px; }
-.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.quick-grid .v-btn { padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.quick-grid .v-btn b { font-size: 15px; color: var(--bright); }
-.quick-grid .v-btn span { color: var(--dim); font-size: 11px; }
+/* resume banner */
+.continue-bar { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; max-width: 760px; margin: 0 0 14px; padding: 10px 14px;
+  background: linear-gradient(90deg, rgba(240, 160, 40, .22), rgba(240, 160, 40, .06)); border: 1px solid var(--accent); color: var(--text); cursor: pointer; text-align: left; font: inherit; }
+.continue-bar b { color: var(--bright); font-size: 14px; }
+.continue-bar span { color: var(--dim); font-size: 12px; }
+.continue-bar:hover { background: linear-gradient(90deg, rgba(240, 160, 40, .32), rgba(240, 160, 40, .1)); }
+.continue-bar.hidden { display: none; }
+
+/* the two ways to play */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 760px; }
+.mode { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.mode-head { display: flex; align-items: center; gap: 10px; }
+.mode-head b { display: block; font-size: 17px; color: var(--bright); }
+.mode-head small { color: var(--dim); }
+.mode-ic { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 1px solid var(--line); background: var(--well); }
+.mode-ic svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mode-label { color: var(--dim); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.mode-tc { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.tc-chip { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; background: var(--well); border: 1px solid var(--line); color: var(--text); cursor: pointer; font: inherit; }
+.tc-chip b { font-size: 14px; color: var(--bright); white-space: nowrap; }
+.tc-chip span { font-size: 10px; color: var(--dim); }
+.tc-chip:hover { border-color: var(--line-bright); }
+.tc-chip.on { border-color: var(--accent); background: rgba(240, 160, 40, .14); }
+.mode-bots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.mode-bot { padding: 0; border: 1px solid var(--line); background: none; cursor: pointer; aspect-ratio: 1; overflow: hidden; }
+.mode-bot svg { width: 100%; height: 100%; display: block; }
+.mode-bot:hover { border-color: var(--line-bright); }
+.mode-bot.on { border-color: var(--accent); }
+.mode-actions { display: flex; gap: 8px; margin-top: auto; }
+.mode-actions .v-btn { flex: 1; }
+
+/* other pages */
+.more-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 760px; margin-top: 14px; }
+.more-tile { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; padding: 10px 12px; background: rgba(20, 20, 20, .72); border: 1px solid var(--line); color: var(--text); cursor: pointer; font: inherit; text-align: left; }
+.more-tile b { color: var(--bright); }
+.more-tile span { color: var(--dim); font-size: 12px; }
+.more-tile:hover { border-color: var(--line-bright); }
 
 .home-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-height: calc(var(--vh) - var(--top-h) - 40px); }
 .card { padding: 12px 14px 14px; }
@@ -309,7 +365,7 @@ body.hide-material .captured { visibility: hidden; }
 .eval-num.top { top: 4px; }
 
 .board-wrap { position: relative; width: var(--size); height: var(--size); flex: none; outline: 1px solid var(--edge); box-shadow: 0 0 0 2px rgba(0, 0, 0, .6), 0 10px 34px rgba(0, 0, 0, .6); }
-.board { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); touch-action: none; }
+.board { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); touch-action: pan-y; }
 .board.viewing { filter: saturate(.75); }
 .sq { position: relative; }
 .sq.light { background: var(--sq-light); }
@@ -335,7 +391,7 @@ body.no-coords .coord { display: none; }
 .piece { position: absolute; inset: 2%; z-index: 2; background-size: contain; background-repeat: no-repeat; background-position: center; cursor: grab; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .35)); will-change: transform; }
 body.no-shadow .piece { filter: none; }
 .piece.ghosted { opacity: .25; }
-.piece.dragging { position: fixed; inset: auto; z-index: 1000; pointer-events: none; cursor: grabbing; transform: scale(1.1); filter: drop-shadow(0 10px 6px rgba(0, 0, 0, .45)); }
+.piece.dragging { position: fixed; left: 0; top: 0; inset: auto; z-index: 1000; pointer-events: none; cursor: grabbing; will-change: transform; filter: drop-shadow(0 10px 6px rgba(0, 0, 0, .45)); }
 .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
 
 .promo { position: absolute; z-index: 50; display: flex; flex-direction: column; background: var(--win-solid); border: 1px solid var(--line-bright); box-shadow: 0 6px 20px rgba(0, 0, 0, .7); }
@@ -400,6 +456,7 @@ body.paused #gameScreen { filter: blur(3px) brightness(.55); }
    ========================================================================== */
 @media (max-width: 980px) {
   .home { grid-template-columns: 1fr; }
+  .modes, .more-row, .continue-bar { max-width: none; }
   .home-side { max-height: none; }
   .tb-nav .tb-link:disabled { display: none; }
 }
@@ -410,14 +467,14 @@ body.paused #gameScreen { filter: blur(3px) brightness(.55); }
   .arena { flex-direction: column; align-items: center; }
   .side-panel { width: calc(var(--size) + 32px); height: auto; }
   .moves { flex: none; height: 140px; }
-  .ng-opp { grid-template-columns: 1fr; height: auto; }
-  .ng-opp .v-list { height: 220px; }
   .opt-split { grid-template-columns: 1fr; }
   .ng-assists { columns: 1; }
+  .ng-page { grid-template-columns: 1fr; height: auto; }
+  .ng-left .v-list { height: 210px; }
+  .ng-right { overflow: visible; }
 }
 @media (max-width: 560px) {
   .tb-logo span:last-child, .tb-who { display: none; }
-  .quick-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ==========================================================================
@@ -558,7 +615,7 @@ body.paused #gameScreen { filter: blur(3px) brightness(.55); }
    ========================================================================== */
 @supports (height: 100dvh) { :root { --vh: 100dvh; } }
 .mnav { display: none; }
-.board-wrap, .bv, #board { touch-action: none; -webkit-touch-callout: none; }
+.board-wrap, .bv, #board { touch-action: pan-y; -webkit-touch-callout: none; }
 button { -webkit-tap-highlight-color: transparent; }
 @media (hover: none) {
   .v-btn:hover { background: var(--btn); border-color: var(--line); color: var(--text); }
@@ -624,12 +681,15 @@ button { -webkit-tap-highlight-color: transparent; }
   .home-side { margin-top: 16px; gap: 12px; }
   .hero { padding-top: 0; }
   .hero h1 { font-size: 30px; }
-  .hero-text { font-size: 14px; }
-  .hero-actions .v-btn.big { flex: 1; padding: 12px; font-size: 16px; }
-  .quick { padding: 10px; }
-  .quick-grid { grid-template-columns: repeat(3, 1fr); }
-  .quick-grid .v-btn { padding: 12px 4px; }
+  .hero-text { font-size: 14px; margin-bottom: 14px; }
   .ph small { display: block; }
+  .modes { grid-template-columns: 1fr; gap: 10px; }
+  .mode { padding: 12px; }
+  .tc-chip { padding: 10px 2px; }
+  .mode-bots { grid-template-columns: repeat(6, 1fr); }
+  .more-row { gap: 6px; }
+  .more-tile { padding: 10px 8px; }
+  .more-tile span { display: none; }
 
   /* game, puzzles and lessons: board full width, panel underneath, page scrolls */
   .game-screen { position: fixed; top: var(--top-h); bottom: var(--mnav-h); min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 4px 16px; display: block; }
@@ -671,7 +731,6 @@ button { -webkit-tap-highlight-color: transparent; }
   .v-select, .v-input { min-width: 0; width: 100%; }
   .v-combo { display: block; width: 100%; }
   .opt-preview { width: 100%; height: auto; aspect-ratio: 1; max-width: 300px; margin: 0 auto; }
-  .ng-opp .v-list { height: 240px; }
   .adm-inline { flex-wrap: wrap; }
 
   /* learn */
@@ -826,7 +885,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* variant board */
 .vb { position: relative; }
-.vboard { width: 100%; height: 100%; display: grid; touch-action: none; }
+.vboard { width: 100%; height: 100%; display: grid; touch-action: pan-y; }
 .vwrap.viewing .vboard, .vb.viewing .vboard { filter: saturate(.75); }
 .vb .promo { position: absolute; z-index: 20; display: flex; background: var(--win-solid); border: 1px solid var(--line-bright); box-shadow: 0 6px 20px rgba(0, 0, 0, .6); }
 .vb .promo button { position: relative; border: none; background: transparent; padding: 0; cursor: pointer; }
@@ -935,3 +994,45 @@ button { -webkit-tap-highlight-color: transparent; }
 .online-code-in { font-family: var(--mono); letter-spacing: .15em; text-transform: uppercase; width: 140px; flex: none; }
 .online-rejoin { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; margin-bottom: 10px; overflow: visible; }
 .hero-actions { flex-wrap: wrap; }
+
+/* ---- bot setup window and home cards: fine tuning ---- */
+.color-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.color-btn img { width: 26px; height: 26px; display: block; }
+.ng-tc .v-radios.tc .v-btn { flex: 0 0 74px; min-width: 0; padding-left: 2px; padding-right: 2px; }
+.ng-tcrow .v-radios.tc { flex: 1; }
+.v-list-row.on .ng-li-name { color: #111; }
+.v-list-row.on .ng-li-sub { color: #3a2a10; }
+.mode-hint { color: var(--dim); font-size: 12px; margin: 0; }
+@media (max-width: 760px) {
+  .ng-tclabel { width: 40px; }
+  .ng-tc .v-radios.tc .v-btn { flex: 1 1 64px; padding-top: 9px; padding-bottom: 9px; }
+}
+.ng-strip { display: none; }
+.color-btn img + img { margin-left: -8px; }
+@media (max-width: 760px) {
+  .ng-page { display: flex; flex-direction: column; gap: 8px; }
+  .ng-left { display: none; }
+  .ng-strip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .ng-strip-bot { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; background: var(--well); border: 1px solid var(--line); color: var(--text); font: inherit; scroll-snap-align: center; }
+  .ng-strip-bot.on { border-color: var(--accent); background: rgba(240, 160, 40, .14); }
+  .ng-strip-ava svg { display: block; width: 52px; height: 52px; }
+  .ng-strip-bot b { font-size: 11px; font-weight: normal; color: var(--bright); white-space: nowrap; max-width: 60px; overflow: hidden; text-overflow: ellipsis; }
+  .ng-strip-bot small { font-size: 10px; color: var(--dim); }
+  .ng-portrait svg { width: 48px; height: 48px; }
+  .more-row { display: none; }
+}
+
+/* ---- touch: swipes inside a window never scroll the page behind it ---- */
+.v-layer { overflow: hidden; overscroll-behavior: contain; touch-action: none; }
+.v-frame { touch-action: pan-y; }
+.v-title { touch-action: none; }
+.v-body, .v-list-body, .ng-right, .moves, .chat, .recent { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.ng-strip { touch-action: pan-x; }
+/* no double-tap-to-zoom delay on controls */
+button, .v-btn, .v-list-row, .tc-chip, .mode-bot, a, select, input, label { touch-action: manipulation; }
+/* every page scrolls on its own, without dragging the whole app or triggering pull-to-refresh */
+.home, .game-screen, .learn, .learn-hub { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+
+/* ---- touch: your own pieces are grabbed, everything else on the board scrolls the page ---- */
+[data-me="w"] .piece[class*="pc-w"], [data-me="b"] .piece[class*="pc-b"] { touch-action: none; }
+body.touch-drag .sq.hover { box-shadow: inset 0 0 0 4px var(--accent); }

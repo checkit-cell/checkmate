@@ -44,6 +44,7 @@
     marks(m) { this._marks = m || {}; this.render(); }
 
     render() {
+      this.board.dataset.me = this.pos && this.canMove() ? (this.interactive ? 'b' : 'w') : '';
       if (!this.pos) return;
       const pos = this.pos, C = this.C;
       const checkSq = pos.inCheck() ? pos.kingSq[pos.turn] : -1;
@@ -157,15 +158,17 @@
           if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
           const src = this.sqEls[this.disp(d.sq)].querySelector('.piece');
           if (!src) return;
-          d.size = this.board.getBoundingClientRect().width / 8;
-          d.ghost = src.cloneNode(true);
-          d.ghost.classList.add('dragging');
-          d.ghost.style.width = d.ghost.style.height = d.size + 'px';
-          document.body.appendChild(d.ghost);
+          d.ghost = DragGhost.start(src, this.board.getBoundingClientRect().width / 8, e);
           src.classList.add('ghosted');
         }
-        d.ghost.style.left = (e.clientX - d.size / 2) + 'px';
-        d.ghost.style.top = (e.clientY - d.size / 2) + 'px';
+        DragGhost.move(d.ghost, e.clientX, e.clientY);
+      });
+      // the phone took over the gesture (notification, system swipe...): drop the piece back
+      window.addEventListener('pointercancel', () => {
+        const d = this.drag;
+        if (!d) return;
+        this.drag = null;
+        if (d.ghost) { DragGhost.end(d.ghost); this.render(); }
       });
       window.addEventListener('pointerup', e => {
         if (e.button === 2 && this.rdrag != null) {
@@ -184,7 +187,7 @@
         if (!d) return;
         this.drag = null;
         if (d.ghost) {
-          d.ghost.remove();
+          DragGhost.end(d.ghost);
           const to = this.sqFromPoint(e.clientX, e.clientY);
           if (to >= 0 && to !== d.sq && this.targets.includes(to)) this.tryMove(d.sq, to, false);
           else this.render();
@@ -192,6 +195,25 @@
       });
     }
   }
+
+  // The piece that follows your mouse or finger while dragging. It is moved with a GPU transform (no relayout
+  // or repaint per move). On touch screens it is lifted above the finger and enlarged so you can see it.
+  const DragGhost = {
+    start(src, size, e) {
+      const touch = e.pointerType && e.pointerType !== 'mouse';
+      const el = src.cloneNode(true);
+      el.classList.add('dragging');
+      el.style.width = el.style.height = size + 'px';
+      document.body.appendChild(el);
+      document.body.classList.toggle('touch-drag', !!touch);
+      const g = { el, size, lift: touch ? size * 0.85 : 0, scale: touch ? 1.5 : 1.1 };
+      DragGhost.move(g, e.clientX, e.clientY);
+      return g;
+    },
+    move(g, x, y) { g.el.style.transform = `translate3d(${x - g.size / 2}px, ${y - g.size / 2 - g.lift}px, 0) scale(${g.scale})`; },
+    end(g) { if (g) g.el.remove(); document.body.classList.remove('touch-drag'); },
+  };
+  global.DragGhost = DragGhost;
 
   global.BoardView = BoardView;
 })(window);

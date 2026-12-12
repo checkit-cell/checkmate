@@ -35,7 +35,7 @@
   };
 
   const DEFAULTS = {
-    board: 'slate', pieces: 'steel', accent: 'amber', glass: true, backdrop: 'moving',
+    board: 'slate', pieces: 'steel', accent: 'amber', glass: true, backdrop: 'still',
     coords: true, highlightLast: true, animation: 'normal', pieceShadow: true,
     autoQueen: false, confirmResign: true, showLegal: true, whiteBottom: false, castling: 'normal', botSpeed: 'natural', realisticTime: false,
     showRatings: true, showMaterial: true, timestamps: true, classify: true, postGame: true,
@@ -47,6 +47,9 @@
   const KEY = 'checkmate.settings.v4';
   let values = Object.assign({}, DEFAULTS);
   try { Object.assign(values, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* no storage */ }
+  // v1.1: the moving background redrew the whole screen every frame (laggy on phones), so everyone starts
+  // on the still one once; it can still be switched back on in Options
+  if (!values.perfReset1) { values.backdrop = values.backdrop === 'plain' ? 'plain' : 'still'; values.perfReset1 = true; try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* ignore */ } }
   if (!BOARDS[values.board]) values.board = DEFAULTS.board;
   if (!Pieces.SETS[values.pieces]) values.pieces = DEFAULTS.pieces;
   if (!ACCENTS[values.accent]) values.accent = DEFAULTS.accent;
@@ -146,7 +149,7 @@
       { id: 'interface', label: 'Interface', render: body => {
         body.append(
           VGUI.row('Accent color', VGUI.select(Object.entries(ACCENTS).map(([k, a]) => [k, a.name]), draft.accent, v => { D('accent', v); applyTheme(draft); })),
-          VGUI.row('Background', VGUI.select([['moving', '3D board (moving)'], ['still', '3D board (still)'], ['plain', 'Plain']], draft.backdrop, v => { D('backdrop', v); applyTheme(draft); })),
+          VGUI.row('Background', VGUI.select([['still', '3D board'], ['moving', '3D board, slowly moving (uses more battery)'], ['plain', 'Plain (fastest)']], draft.backdrop, v => { D('backdrop', v); applyTheme(draft); })),
           VGUI.checkbox('See-through windows', draft.glass, v => { D('glass', v); applyTheme(draft); }, 'Windows and panels let the background show through.'),
           VGUI.checkbox('Show player ratings during game', draft.showRatings, v => D('showRatings', v)),
           VGUI.checkbox('Show captured pieces', draft.showMaterial, v => D('showMaterial', v)),

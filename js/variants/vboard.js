@@ -87,6 +87,7 @@
     canMove() { return this.pos && this.interactive != null && this.pos.turn === this.interactive; }
 
     render() {
+      if (this.grid) this.grid.dataset.me = this.pos && this.canMove && this.canMove() ? (this.interactive ? 'b' : 'w') : '';
       const pos = this.pos, VC = this.VC;
       if (!pos) return;
       if (global.VPieces) VPieces.apply(global.Settings && Settings.get('pieces'));
@@ -271,22 +272,23 @@
           if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
           const src = this.sqEls[this.disp(d.sq)].querySelector('.piece');
           if (!src) return;
-          d.size = this.grid.getBoundingClientRect().width / this.W;
-          d.ghost = src.cloneNode(true);
-          d.ghost.classList.add('dragging');
-          d.ghost.style.width = d.ghost.style.height = d.size + 'px';
-          document.body.appendChild(d.ghost);
+          d.ghost = DragGhost.start(src, this.grid.getBoundingClientRect().width / this.W, e);
           src.classList.add('ghosted');
         }
-        d.ghost.style.left = (e.clientX - d.size / 2) + 'px';
-        d.ghost.style.top = (e.clientY - d.size / 2) + 'px';
+        DragGhost.move(d.ghost, e.clientX, e.clientY);
+      });
+      window.addEventListener('pointercancel', () => {
+        const d = this.drag;
+        if (!d) return;
+        this.drag = null;
+        if (d.ghost) { DragGhost.end(d.ghost); this.render(); }
       });
       window.addEventListener('pointerup', e => {
         const d = this.drag;
         if (!d) return;
         this.drag = null;
         if (d.ghost) {
-          d.ghost.remove();
+          DragGhost.end(d.ghost);
           const to = this.sqFromPoint(e.clientX, e.clientY);
           if (to >= 0 && to !== d.sq && this.targets.includes(to)) this.tryMove(d.sq, to, false);
           else this.render();

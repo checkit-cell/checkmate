@@ -28,7 +28,6 @@
     ['10+5', '10 | 5', 10, 5], ['20+0', '20 min', 20, 0], ['60+0', '60 min', 60, 0],
   ];
   const TC_GROUPS = [['Bullet', ['1+0', '1+1', '2+1']], ['Blitz', ['3+2', '5+0', '5+5']], ['Rapid', ['10+0', '15+10', '30+0', '10+5', '20+0', '60+0']]];
-  const QUICK = [['1+0', 'Bullet'], ['3+2', 'Blitz'], ['5+0', 'Blitz'], ['10+0', 'Rapid'], ['15+10', 'Rapid'], ['none', 'Unlimited']];
   const VARIANTS = [
     ['standard', 'Standard'],
     ['oddsQ', 'Odds: bot plays without its queen'],
@@ -188,6 +187,8 @@
 
   function render() {
     if (!S.game) return;
+    // pieces you can pick up block scrolling; a swipe anywhere else on the board scrolls the page (phones)
+    boardEl.dataset.me = canInteract() ? ((S.gr.retry ? S.gr.retry.color : S.player) ? 'b' : 'w') : '';
     const pos = viewPos();
     const ply = curPly();
     const lastRec = S.game.moves[ply - 1];
@@ -814,17 +815,10 @@
       if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
       const src = squares[displayOfSq(d.sq)].querySelector('.piece');
       if (!src) return;
-      const size = boardEl.getBoundingClientRect().width / 8;
-      d.ghost = src.cloneNode(true);
-      d.ghost.classList.add('dragging');
-      d.ghost.style.width = size + 'px';
-      d.ghost.style.height = size + 'px';
-      document.body.appendChild(d.ghost);
+      d.ghost = DragGhost.start(src, boardEl.getBoundingClientRect().width / 8, e);
       src.classList.add('ghosted');
-      d.size = size;
     }
-    d.ghost.style.left = (e.clientX - d.size / 2) + 'px';
-    d.ghost.style.top = (e.clientY - d.size / 2) + 'px';
+    DragGhost.move(d.ghost, e.clientX, e.clientY);
     const hv = sqFromPoint(e.clientX, e.clientY);
     if (hv !== d.hover) {
       if (d.hover >= 0) squares[displayOfSq(d.hover)].classList.remove('hover');
@@ -850,12 +844,21 @@
     const d = S.drag;
     if (!d) return;
     S.drag = null;
+    if (d.hover >= 0) squares[displayOfSq(d.hover)].classList.remove('hover');
     if (d.ghost) {
-      d.ghost.remove();
+      DragGhost.end(d.ghost);
       const to = sqFromPoint(e.clientX, e.clientY);
       if (to >= 0 && to !== d.sq && S.targets.includes(to)) tryMove(d.sq, to, false, e);
       else render();
     } else if (d.wasSelected) deselect();
+  });
+  // the phone took over the gesture (notification, system swipe...): put the piece back
+  window.addEventListener('pointercancel', () => {
+    const d = S.drag;
+    if (!d) return;
+    S.drag = null;
+    if (d.hover >= 0) squares[displayOfSq(d.hover)].classList.remove('hover');
+    if (d.ghost) { DragGhost.end(d.ghost); render(); }
   });
 
   // =====================================================================
@@ -1606,6 +1609,18 @@
       inp.addEventListener('change', () => { Account.setName(inp.value.trim() || 'Guest'); });
       return VGUI.row('Your name', inp, Account.signedIn() ? 'Signed in with Google.' : 'Shown to your opponent. Signing in is not needed.');
     };
+    const startSearch = () => {
+      if (searching) return;
+      const q = Net.quickMatch(d.tc, text => { if (searching) { searching.text = text; if (onlineWin) onlineWin.refresh(); } });
+      searching = { tc: d.tc, cancel: q.cancel, text: 'Looking for an opponent...' };
+      if (onlineWin) onlineWin.refresh();
+      q.promise.then(r => {
+        if (!r) return;
+        searching = null;
+        Net.joinByCode(r.code).then(j => startOnline(j.code, j.color, j.game)).catch(e => toast(e.message));
+      }).catch(e => { searching = null; toast(e.message); if (onlineWin) onlineWin.refresh(); });
+    };
+    if (opts.search) d.tc = opts.search;
     const saved = store.get(ONLINE_KEY);
     const rejoinRow = () => (saved && !(S.online && !S.over) ? h('div', { class: 'online-rejoin v-inset' }, h('span', {}, `You have an online game in progress (${saved.code}).`), VGUI.button('Rejoin', () => rejoinOnline(saved.code), 'primary')) : null);
     onlineWin = VGUI.frame({
@@ -1620,16 +1635,7 @@
           const rj = rejoinRow(); if (rj) body.append(rj);
           body.append(nameRow(), VGUI.group('Time control', tcRadios()),
             h('p', { class: 'v-desc' }, 'Online games are casual: they do not change your rating. Bots, puzzles and lessons keep working even if online play is unavailable.'),
-            VGUI.button('Find an opponent', () => {
-              const q = Net.quickMatch(d.tc, text => { if (searching) { searching.text = text; if (onlineWin) onlineWin.refresh(); } });
-              searching = { tc: d.tc, cancel: q.cancel, text: 'Looking for an opponent...' };
-              onlineWin.refresh();
-              q.promise.then(r => {
-                if (!r) return;
-                searching = null;
-                Net.joinByCode(r.code).then(j => startOnline(j.code, j.color, j.game));
-              }).catch(e => { searching = null; toast(e.message); if (onlineWin) onlineWin.refresh(); });
-            }, 'primary big'));
+            VGUI.button('Find an opponent', startSearch, 'primary big'));
         } },
         { id: 'friend', label: 'Play a friend', render: body => {
           if (d.created) {
@@ -1666,81 +1672,134 @@
       ],
       startTab: opts.join ? 'friend' : (opts.tab || 'quick'),
       buttons: [{ label: 'Close', onclick: w => w.close() }],
-      onclose: () => { onlineWin = null; if (d.unsub && d.created) d.unsub(); },
+      onclose: () => {
+        onlineWin = null;
+        if (d.unsub && d.created) d.unsub();
+        if (searching) { const sr = searching; searching = null; sr.cancel(); } // closing the window stops the search
+      },
     });
+    if (opts.search && !(saved && !(S.online && !S.over))) startSearch();
   }
 
-  function openNewGame() {
+  // segmented buttons that update themselves (no window refresh, so nothing jumps or loses its scroll)
+  function seg(options, value, onchange, cls) {
+    const wrap = h('div', { class: 'v-radios ' + (cls || '') });
+    options.forEach(([v, l]) => {
+      const b = h('button', { class: 'v-btn small' + (v === value ? ' on' : ''), onclick: () => {
+        VGUI.UI.click(); wrap.querySelectorAll('.v-btn').forEach(x => x.classList.toggle('on', x === b)); onchange(v);
+      } });
+      if (l && l.nodeType) b.append(l); else b.innerHTML = l;
+      wrap.append(b);
+    });
+    return wrap;
+  }
+
+  // New game against a bot: everything on one page (opponent, time, colour; extras folded away)
+  function openNewGame(botId) {
     if (ngWin) return;
-    const d = Object.assign({ botId: set('botId'), elo: set('elo'), color: set('color'), tc: set('tc'), variant: set('variant'), fen: set('fen') }, assistsFromSettings());
+    const d = Object.assign({ botId: botId || set('botId'), elo: set('elo'), color: set('color'), tc: set('tc'), variant: set('variant'), fen: set('fen') }, assistsFromSettings());
     if (!Bots.BOTS.some(b => b.id === d.botId)) d.botId = 'custom';
+    if (botId && botId !== 'custom') d.elo = Bots.byId(botId).elo;
     const currentBot = () => d.botId === 'custom' ? Bots.custom(d.elo) : Bots.byId(d.botId);
 
-    const tabs = [
-      { id: 'opponent', label: 'Opponent', render: body => {
-        const rows = [];
-        let lastGroup = '';
-        Bots.BOTS.forEach(b => {
-          if (b.group !== lastGroup) { rows.push({ section: b.group }); lastGroup = b.group; }
-          rows.push(b);
+    const render = body => {
+      // ---- left: opponent list
+      const rows = [];
+      let lastGroup = '';
+      Bots.BOTS.forEach(b => { if (b.group !== lastGroup) { rows.push({ section: b.group }); lastGroup = b.group; } rows.push(b); });
+      rows.push({ section: 'Custom' });
+      rows.push(Bots.custom(d.elo));
+      const card = h('div', { class: 'ng-card' });
+      const list = VGUI.listPanel(
+        [{ label: '', width: '30px', render: r => `<span class="list-ava">${Bots.avatar(r.look, 26)}</span>` }, { label: 'Opponent', render: r => `<b class="ng-li-name">${r.name}</b><small class="ng-li-sub">${r.title}</small>` }, { label: 'Rating', width: '46px', render: r => r.id === 'custom' ? 'any' : r.elo }],
+        rows, rows.findIndex(r => r.id === d.botId), (r, i) => {
+          d.botId = r.id; if (r.id !== 'custom') d.elo = r.elo;
+          list.querySelectorAll('.v-list-row').forEach(x => x.classList.remove('on'));
+          const rowEls = list.querySelectorAll('.v-list-row'); let n = -1;
+          rows.forEach((x, k) => { if (!x.section) n++; if (k === i) rowEls[n].classList.add('on'); });
+          syncStrip();
+          drawCard();
         });
-        rows.push({ section: 'Custom' });
-        rows.push(Bots.custom(d.elo));
-        const list = VGUI.listPanel(
-          [{ label: '', width: '26px', render: r => `<span class="list-ava">${Bots.avatar(r.look, 24)}</span>` }, { label: 'Name', key: 'name' }, { label: 'Style', render: r => `<span class="elo">${r.title}</span>` }, { label: 'Rating', width: '50px', render: r => r.id === 'custom' ? 'any' : r.elo }],
-          rows, rows.findIndex(r => r.id === d.botId), r => { d.botId = r.id; if (r.id !== 'custom') d.elo = r.elo; ngWin.refresh(); });
+      // phones: the same opponents as a row of portraits you can swipe through
+      const stripRows = rows.filter(r => !r.section);
+      const strip = h('div', { class: 'ng-strip' }, ...stripRows.map(r => h('button', { class: 'ng-strip-bot' + (r.id === d.botId ? ' on' : ''), 'data-id': r.id, onclick: () => {
+        VGUI.UI.click(); d.botId = r.id; if (r.id !== 'custom') d.elo = r.elo;
+        const k = rows.indexOf(r), rowEls = list.querySelectorAll('.v-list-row'); let n = -1;
+        rowEls.forEach(x => x.classList.remove('on'));
+        rows.forEach((x, j) => { if (!x.section) n++; if (j === k) rowEls[n].classList.add('on'); });
+        syncStrip(); drawCard();
+      } }, h('span', { class: 'ng-strip-ava', html: Bots.avatar(r.look, 52) }), h('b', {}, r.id === 'custom' ? 'Custom' : r.name), h('small', {}, r.id === 'custom' ? 'any' : String(r.elo)))));
+      const syncStrip = () => strip.querySelectorAll('.ng-strip-bot').forEach(x => x.classList.toggle('on', x.dataset.id === d.botId));
+      requestAnimationFrame(() => { const on = strip.querySelector('.on'); if (on) strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2 + on.clientWidth / 2; });
+      const drawCard = () => {
         const b = currentBot();
-        const card = h('div', { class: 'ng-card' },
-          h('div', { class: 'ng-portrait', html: Bots.avatar(b.look, 80) },
-            h('div', {}, h('div', { class: 'ng-name' }, b.name), h('div', { class: 'ng-title' }, b.title), h('div', { class: 'elo' }, 'Rating ' + (d.botId === 'custom' ? d.elo : b.elo)))),
-          h('div', { class: 'ng-blurb' }, b.blurb),
-          h('div', { class: 'speech' }, '"' + Bots.line(b, 'greet') + '"'));
+        card.innerHTML = '';
+        card.append(h('div', { class: 'ng-portrait', html: Bots.avatar(b.look, 64) },
+          h('div', {}, h('div', { class: 'ng-name' }, b.name), h('div', { class: 'ng-title' }, b.title), h('div', { class: 'elo' }, 'Rating ' + (d.botId === 'custom' ? d.elo : b.elo)))),
+          h('div', { class: 'ng-blurb' }, b.blurb));
         if (d.botId === 'custom') {
           const lab = h('b', {}, ' ' + d.elo);
-          card.append(VGUI.group('Custom strength', h('div', {}, 'Rating:', lab),
+          card.append(h('div', { class: 'ng-custom' }, h('div', {}, 'Strength:', lab),
             VGUI.slider(400, 2400, 50, d.elo, v => { d.elo = v; lab.textContent = ' ' + v; }),
             h('div', { class: 'v-desc' }, 'Custom bot games are unrated.')));
         }
-        body.append(h('div', { class: 'ng-opp' }, list, card));
-      } },
-      { id: 'game', label: 'Game', render: body => {
-        const tcButtons = ids => VGUI.radios(ids.map(id => [id, TCS.find(t => t[0] === id)[1]]), d.tc, v => { d.tc = v; ngWin.refresh(); }, 'tc');
-        body.append(
-          VGUI.group('Time control',
-            VGUI.radios([['none', 'No timer']], d.tc, v => { d.tc = v; ngWin.refresh(); }),
-            ...TC_GROUPS.map(([g, ids]) => h('div', { style: { marginTop: '8px' } }, h('div', { class: 'v-desc', style: { marginBottom: '3px' } }, g), tcButtons(ids))),
-            h('div', { style: { marginTop: '10px' } }, VGUI.checkbox('Realistic thinking time', !!set('realisticTime'), v => Settings.set('realisticTime', v),
-              'The bot takes as long as a human of its rating would: stronger bots think longer, and faster time controls make it move faster.'))),
-          VGUI.group('Play as',
-            VGUI.radios([
-              ['w', h('span', { class: 'color-btn' }, h('img', { src: Pieces.pieceURI(set('pieces'), 'w', 'K') }), 'White')],
-              ['r', h('span', { class: 'color-btn' }, h('img', { src: Pieces.pieceURI(set('pieces'), 'w', 'P') }), h('img', { src: Pieces.pieceURI(set('pieces'), 'b', 'P') }), 'Random')],
-              ['b', h('span', { class: 'color-btn' }, h('img', { src: Pieces.pieceURI(set('pieces'), 'b', 'K') }), 'Black')],
-            ], d.color, v => { d.color = v; ngWin.refresh(); })),
-          VGUI.group('Variant',
-            VGUI.select(VARIANTS, d.variant, v => { d.variant = v; ngWin.refresh(); }),
-            d.variant !== 'standard' ? h('div', { class: 'v-desc' }, 'Odds and custom-position games are unrated.') : null,
-            d.variant === 'fen' ? h('div', { style: { marginTop: '8px' } }, fenInput(d)) : null));
-      } },
-      { id: 'assists', label: 'Assists', render: body => {
-        const cb = (k, label, desc) => VGUI.checkbox(label, d[k], v => { d[k] = v; }, desc);
-        body.append(h('div', { class: 'ng-assists' },
+      };
+      drawCard();
+
+      // ---- right: settings
+      const tcRow = (label, ids) => h('div', { class: 'ng-tcrow' }, h('span', { class: 'ng-tclabel' }, label),
+        seg(ids.map(id => [id, id === 'none' ? 'No timer' : TCS.find(t => t[0] === id)[1]]), d.tc, v => {
+          d.tc = v; tcBox.querySelectorAll('.v-btn').forEach(x => x.classList.toggle('on', x.dataset.tc === v));
+        }, 'tc'));
+      const tcBox = h('div', { class: 'ng-tc' }, ...TC_GROUPS.map(([g, ids]) => tcRow(g, ids)), tcRow('Casual', ['none']));
+      // tag the buttons so a pick in one row clears the others
+      const allIds = TC_GROUPS.flatMap(g => g[1]).concat(['none']);
+      tcBox.querySelectorAll('.v-btn').forEach((b, k) => { b.dataset.tc = allIds[k]; });
+
+      const piece = (c, t) => h('img', { src: Pieces.pieceURI(set('pieces'), c, t), alt: '' });
+      const colorSeg = seg([
+        ['w', h('span', { class: 'color-btn' }, piece('w', 'K'), 'White')],
+        ['r', h('span', { class: 'color-btn' }, piece('w', 'P'), piece('b', 'P'), 'Random')],
+        ['b', h('span', { class: 'color-btn' }, piece('b', 'K'), 'Black')],
+      ], d.color, v => { d.color = v; });
+
+      // extras, folded away
+      const cb = (k, label, desc) => VGUI.checkbox(label, d[k], v => { d[k] = v; }, desc);
+      const fenBox = h('div', { class: d.variant === 'fen' ? '' : 'hidden', style: { marginTop: '6px' } }, fenInput(d));
+      const varNote = h('div', { class: 'v-desc' + (d.variant !== 'standard' ? '' : ' hidden') }, 'Odds and custom-position games are unrated.');
+      const more = h('details', { class: 'ng-more' },
+        h('summary', {}, 'More options', h('small', {}, 'Starting position, thinking time, assists')),
+        h('div', { class: 'ng-more-body' },
+          h('div', { class: 'ng-sub' }, 'Starting position'),
+          VGUI.select(VARIANTS, d.variant, v => { d.variant = v; fenBox.classList.toggle('hidden', v !== 'fen'); varNote.classList.toggle('hidden', v === 'standard'); }),
+          varNote, fenBox,
+          h('div', { class: 'ng-sub' }, 'Bot'),
+          VGUI.checkbox('Realistic thinking time', !!set('realisticTime'), v => Settings.set('realisticTime', v), 'The bot takes as long as a human of its rating would.'),
           cb('botChat', 'Bot chat', 'The bot talks during the game.'),
-          cb('evalBar', 'Evaluation bar', 'Live engine evaluation beside the board.'),
-          cb('threats', 'Threat arrows', 'Red arrows show pieces of yours under attack.'),
-          cb('suggest', 'Suggestion arrows', 'A green arrow shows the engine\'s best move.'),
-          cb('feedback', 'Move feedback', 'Rates the last move right on the board.'),
-          cb('engine', 'Engine', 'Shows the engine\'s evaluation and best move.'),
-          cb('allowTakebacks', 'Allow takebacks', 'Taking a move back makes the game unrated.'),
-          cb('allowHints', 'Allow hints', 'Using a hint makes the game unrated.')));
-      } },
-    ];
+          h('div', { class: 'ng-sub' }, 'Assists'),
+          h('div', { class: 'ng-assists' },
+            cb('evalBar', 'Evaluation bar', 'Live engine evaluation beside the board.'),
+            cb('threats', 'Threat arrows', 'Red arrows show pieces of yours under attack.'),
+            cb('suggest', 'Suggestion arrows', 'A green arrow shows the engine\'s best move.'),
+            cb('feedback', 'Move feedback', 'Rates the last move right on the board.'),
+            cb('engine', 'Engine', 'Shows the engine\'s evaluation and best move.'),
+            cb('allowTakebacks', 'Allow takebacks', 'Taking a move back makes the game unrated.'),
+            cb('allowHints', 'Allow hints', 'Using a hint makes the game unrated.'))));
+      if (d.variant !== 'standard') more.open = true;
+
+      body.append(h('div', { class: 'ng-page' },
+        h('div', { class: 'ng-left' }, list), strip,
+        h('div', { class: 'ng-right' }, card,
+          h('div', { class: 'ng-sub' }, 'Time control'), tcBox,
+          h('div', { class: 'ng-sub' }, 'Play as'), colorSeg,
+          more)));
+    };
 
     ngWin = VGUI.frame({
-      title: 'New game', width: 'min(720px, 96vw)', tabs,
+      title: 'Play a bot', width: 'min(820px, 96vw)', render,
       buttons: [
         { label: 'Start game', primary: true, onclick: w => {
-          if (d.variant === 'fen' && !validFen(d.fen)) { toast('That FEN position is not valid.'); w.show('game'); return; }
+          if (d.variant === 'fen' && !validFen(d.fen)) { toast('That FEN position is not valid.'); const m = w.el && w.el.querySelector('.ng-more'); if (m) m.open = true; return; }
           Settings.setMany(d);
           const player = d.color === 'r' ? (Math.random() < 0.5 ? C.WHITE : C.BLACK) : d.color === 'b' ? C.BLACK : C.WHITE;
           const bot = currentBot();
@@ -1755,14 +1814,6 @@
         { label: 'Cancel', onclick: w => w.close() },
       ],
       onclose: () => { ngWin = null; },
-    });
-  }
-
-  function quickMatch(tc) {
-    const bot = Bots.nearest(profile.rating);
-    startGame({
-      bot, elo: bot.elo, player: Math.random() < 0.5 ? C.WHITE : C.BLACK, tc, startFen: C.START_FEN, variant: 'standard',
-      rated: true, assists: assistsFromSettings(),
     });
   }
 
@@ -1879,19 +1930,32 @@
     const onSaved = !live && store.get(ONLINE_KEY);
     const cont = $('continueBtn');
     cont.classList.toggle('hidden', !(live || saved || onSaved));
-    if (onSaved) cont.textContent = `Rejoin online game ${onSaved.code}`;
+    if (onSaved) cont.innerHTML = `<b>Rejoin your online game</b><span>Game ${onSaved.code} · tap to return</span>`;
     else if (live || saved) {
       const name = live ? S.bot.name : Bots.byId(saved.botId, saved.elo).name;
       const moves = live ? S.game.moves.length : saved.moves.length;
-      cont.textContent = `Continue vs ${name} (move ${Math.ceil(moves / 2) || 1})`;
+      cont.innerHTML = `<b>Continue your game vs ${name}</b><span>Move ${Math.ceil(moves / 2) || 1} · tap to return</span>`;
     }
 
-    const bot = Bots.nearest(profile.rating);
-    $('quickNote').textContent = `vs ${bot.name} (${bot.elo}), the bot closest to your rating`;
-    const grid = $('quickGrid');
-    grid.innerHTML = '';
-    QUICK.forEach(([tc, kind]) => grid.append(VGUI.button('', () => quickMatch(tc))));
-    [...grid.children].forEach((b, i) => { b.innerHTML = `<b>${tcLabel(QUICK[i][0])}</b><span>${QUICK[i][1]}</span>`; });
+    // online card: time control chips
+    const tcBox = $('homeTc');
+    tcBox.innerHTML = '';
+    const curTc = ONLINE_TCS.includes(set('onlineTc')) ? set('onlineTc') : '5+0';
+    ONLINE_TCS.forEach(id => {
+      const kind = TC_GROUPS.find(g => g[1].includes(id));
+      const b = h('button', { class: 'tc-chip' + (id === curTc ? ' on' : ''), onclick: () => {
+        VGUI.UI.click(); Settings.set('onlineTc', id);
+        tcBox.querySelectorAll('.tc-chip').forEach(x => x.classList.toggle('on', x === b));
+      } }, h('b', {}, tcLabel(id)), h('span', {}, kind ? kind[0] : ''));
+      tcBox.append(b);
+    });
+    // bot card: every bot's portrait; tap one to set up a game against it
+    const lastBot = Bots.BOTS.find(b => b.id === set('botId'));
+    $('homeBotNote').textContent = lastBot ? `Last opponent: ${lastBot.name} (${lastBot.elo})` : 'Pick an opponent';
+    const bots = $('homeBots');
+    bots.innerHTML = '';
+    Bots.BOTS.forEach(b => bots.append(h('button', { class: 'mode-bot' + (lastBot === b ? ' on' : ''), title: `${b.name} (${b.elo}) · ${b.title}`,
+      html: Bots.avatar(b.look, 40), onclick: () => { VGUI.UI.click(); openNewGame(b.id); } })));
 
     // stats
     const total = profile.w + profile.l + profile.d;
@@ -1939,8 +2003,9 @@
   on('navPrev', () => goPly(curPly() - 1));
   on('navNext', () => goPly(curPly() + 1));
   on('navLast', () => goPly(S.game.moves.length));
-  on('playBotBtn', openNewGame);
-  on('playOnlineBtn', () => openOnline());
+  on('playBotBtn', () => openNewGame());
+  on('playOnlineBtn', () => openOnline({ search: ONLINE_TCS.includes(set('onlineTc')) ? set('onlineTc') : '5+0' }));
+  on('playFriendBtn', () => openOnline({ tab: 'friend' }));
   if (/^#join=/.test(location.hash)) setTimeout(() => openOnline({ join: location.hash.slice(6).toUpperCase() }), 600);
   on('continueBtn', continueGame);
   on('optionsBtn', () => Settings.openOptions());

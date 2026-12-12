@@ -10,10 +10,11 @@
   <title>Checkmate · Play Chess vs Bots</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-backdrop="moving">
+<body data-backdrop="still">
 
   <!-- 3D board backdrop behind every screen -->
   <div class="backdrop" aria-hidden="true">
+    <div class="bd-img"></div>
     <div class="bd-scene"><div class="bd-board"></div></div>
     <div class="bd-light"></div>
     <div class="bd-vignette"></div>
@@ -44,17 +45,42 @@
   <main id="homeScreen" class="home">
     <section class="hero">
       <div class="hero-kicker">PLAY · LEARN · IMPROVE</div>
-      <h1>Play chess<br>your way.</h1>
-      <p class="hero-text">Take on real players online, challenge a friend with a game code, or practise against bots that play like people. Every game gets a full review, and puzzles, lessons, openings and 31 chess variants are all here too.</p>
-      <div class="hero-actions">
-        <button class="v-btn big primary" id="playOnlineBtn">Play online</button>
-        <button class="v-btn big" id="playBotBtn">Play vs Bot</button>
-        <button class="v-btn big hidden" id="continueBtn">Continue game</button>
+      <h1>Play chess your way.</h1>
+      <p class="hero-text">Real opponents online, bots that play like people, and a full review after every game.</p>
+      <button class="continue-bar hidden" id="continueBtn"></button>
+
+      <div class="modes">
+        <div class="v-panel mode">
+          <div class="mode-head">
+            <span class="mode-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/></svg></span>
+            <div><b>Play online</b><small>Real players · casual games</small></div>
+          </div>
+          <div class="mode-label">Time control</div>
+          <div class="mode-tc" id="homeTc"></div>
+          <p class="mode-hint">Quick match pairs you with the next player who picks the same time. To play someone you know, share a game code.</p>
+          <div class="mode-actions">
+            <button class="v-btn big primary" id="playOnlineBtn">Quick match</button>
+            <button class="v-btn big" id="playFriendBtn">Play a friend</button>
+          </div>
+        </div>
+
+        <div class="v-panel mode">
+          <div class="mode-head">
+            <span class="mode-ic"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9.5 15h5M3 11v3M21 11v3"/></svg></span>
+            <div><b>Play a bot</b><small>11 opponents, beginner to master</small></div>
+          </div>
+          <div class="mode-label" id="homeBotNote">Pick an opponent</div>
+          <div class="mode-bots" id="homeBots"></div>
+          <div class="mode-actions">
+            <button class="v-btn big" id="playBotBtn">Choose a bot</button>
+          </div>
+        </div>
       </div>
 
-      <div class="v-panel quick">
-        <div class="ph">Quick game vs a bot <small id="quickNote"></small></div>
-        <div class="quick-grid" id="quickGrid"></div>
+      <div class="more-row">
+        <button class="more-tile" data-go="puzzles"><b>Puzzles</b><span>Train your tactics</span></button>
+        <button class="more-tile" data-go="learn"><b>Learn</b><span>Rules, tactics, openings</span></button>
+        <button class="more-tile" data-go="variants"><b>Variants</b><span>31 ways to play</span></button>
       </div>
     </section>
 
