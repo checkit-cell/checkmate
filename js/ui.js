@@ -1035,11 +1035,11 @@
   let goWin = null;
   function showGameOver(st) {
     if (goWin || !S.over) return;
-    const title = st.aborted ? 'ABORTED' : st.winner === -1 ? 'DRAW' : st.winner === S.player ? 'YOU WON' : 'YOU LOST';
+    const title = st.aborted ? 'GAME CANCELLED' : st.winner === -1 ? 'DRAW' : st.winner === S.player ? 'YOU WON' : 'YOU LOST';
     goWin = VGUI.frame({
       title: 'Game over', width: 'min(380px, 94vw)',
       render: body => {
-        body.append(h('div', { class: 'go-result' }, title), h('div', { class: 'go-reason' }, 'by ' + st.reason));
+        body.append(h('div', { class: 'go-result' }, title), h('div', { class: 'go-reason' }, st.aborted ? 'Not enough moves were played, so it doesn\'t count.' : 'by ' + st.reason));
         if (S.lastDelta != null) body.append(h('div', { class: 'go-rating', html: `Your rating: <b>${profile.rating}</b> (${S.lastDelta >= 0 ? '+' : ''}${S.lastDelta})` }));
         else if (!st.aborted && !S.review) body.append(h('div', { class: 'go-rating elo' }, 'Unrated game'));
         body.append(h('div', { id: 'goReport' }));
@@ -1481,6 +1481,7 @@
   let onlineWin = null, drawWin = null, rematchWin = null, searching = null;
 
   function stopOnline() {
+    if (S.online && S.online.noShow) clearTimeout(S.online.noShow);
     if (S.online && S.online.unsub) S.online.unsub();
     if (S.online && S.online.retry) clearTimeout(S.online.retry);
     S.online = null;
@@ -1503,6 +1504,25 @@
     startGame({ bot, elo: opp.rating, player: color, tc: g.tc, startFen: C.START_FEN, moves: g.moves, clock, assists: NO_ASSISTS, rated: false, online: code });
     S.online.unsub = Net.watch(code, onOnlineUpdate);
     if (g.result) endGame(Object.assign({ over: true, fromServer: true }, g.result));
+    else armNoShow();
+  }
+
+  // If the opponent hasn't made their first move after 45 seconds (they never arrived, or left), cancel
+  // the game. It doesn't count, and you can search again straight away.
+  const NO_SHOW_MS = 45000;
+  function armNoShow() {
+    const on = S.online;
+    if (!on) return;
+    clearTimeout(on.noShow);
+    const theirFirst = S.player === 0 ? 2 : 1; // moves made once the opponent has moved once
+    if (S.game.moves.length >= theirFirst) return;
+    on.noShow = setTimeout(() => {
+      if (S.online !== on || S.over || S.game.moves.length >= theirFirst) return;
+      if (S.game.pos.turn === S.player) { armNoShow(); return; } // it's my move: the clock starts once I've moved
+      Net.finish(on.code, { winner: -1, reason: 'aborted', aborted: true }).catch(() => {});
+      endGame({ over: true, winner: -1, reason: 'aborted', aborted: true, fromServer: true });
+      toast(`${S.bot.name} didn't make a move, so the game was cancelled. It doesn't count; you can search again.`);
+    }, NO_SHOW_MS);
   }
 
   function rejoinOnline(code) {

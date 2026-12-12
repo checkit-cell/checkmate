@@ -20,7 +20,8 @@
   const cfg = global.CHECKMATE_CONFIG || {};
   const LOCAL = /localnet/.test(location.hash) || cfg.localNet === true;
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I
-  const SEEK_FRESH = 90000;   // a quick-match seek is valid while refreshed within this time
+  const SEEK_FRESH = 40000;   // a quick-match seek is valid while refreshed within this time
+  const SEEK_REFRESH = 15000; // how often a waiting player refreshes their seek
   const ABORT = 'abort';
 
   const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
@@ -58,6 +59,10 @@
       async seeks(tc) {
         const db = read();
         return Object.keys(db).filter(k => k.startsWith('seeks/')).map(k => Object.assign({ id: k.slice(6) }, db[k])).filter(s => s.tc === tc);
+      },
+      async mySeeks(uid) {
+        const db = read();
+        return Object.keys(db).filter(k => k.startsWith('seeks/')).map(k => Object.assign({ id: k.slice(6) }, db[k])).filter(s => s.uid === uid);
       },
     };
   }
@@ -103,6 +108,10 @@
         // only recently refreshed seeks; a single-field filter needs no custom index
         const q = await db.collection('seeks').where('updatedAt', '>', Date.now() - SEEK_FRESH).limit(50).get();
         return q.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(s => s.tc === tc);
+      },
+      async mySeeks(uid) {
+        const q = await db.collection('seeks').where('uid', '==', uid).limit(20).get();
+        return q.docs.map(d => Object.assign({ id: d.id }, d.data()));
       },
     };
   }
@@ -195,6 +204,18 @@
       const b = await ready();
       const p = await me();
       onStatus && onStatus('Looking for an opponent...');
+      // Tidy up my earlier searches first. If one of them was already matched (for example the tab was
+      // closed or the phone locked while waiting), go straight to that game instead of searching again.
+      try {
+        for (const old of await b.mySeeks(p.uid)) {
+          if (old.gameId) {
+            const g = await b.get('games/' + old.gameId);
+            await b.del('seeks/' + old.id).catch(() => {});
+            if (g && g.status === 'active' && !g.result && Date.now() - g.createdAt < 120000 && colorOf(g, p.uid) >= 0) return { code: g.code, color: colorOf(g, p.uid) };
+          } else await b.del('seeks/' + old.id).catch(() => {});
+        }
+      } catch (e) { /* tidying is best effort */ }
+      if (cancelled) return null;
       const list = (await b.seeks(tc)).filter(s => s.uid !== p.uid && !s.gameId && Date.now() - s.updatedAt < SEEK_FRESH)
         .sort((a, c) => Math.abs(a.rating - p.rating) - Math.abs(c.rating - p.rating));
       for (const s of list) {
@@ -213,7 +234,8 @@
       mySeek = p.uid + '-' + Date.now().toString(36);
       await b.create('seeks/' + mySeek, { uid: p.uid, name: p.name, rating: p.rating, tc, updatedAt: Date.now(), gameId: null });
       onStatus && onStatus('Waiting for an opponent...');
-      timer = setInterval(() => { b.tx('seeks/' + mySeek, s0 => (s0 && !s0.gameId ? Object.assign(s0, { updatedAt: Date.now() }) : null)).catch(() => {}); }, 60000);
+      const refresh = () => { if (mySeek) b.tx('seeks/' + mySeek, s0 => (s0 && !s0.gameId ? Object.assign(s0, { updatedAt: Date.now() }) : null)).catch(() => {}); };
+      timer = setInterval(refresh, SEEK_REFRESH);
       const code = await new Promise((resolve, reject) => {
         unsub = b.listen('seeks/' + mySeek, (s, err) => {
           if (err) { reject(err); return; }
